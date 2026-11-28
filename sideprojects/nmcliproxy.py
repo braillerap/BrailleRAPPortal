@@ -9,33 +9,8 @@ class NMCliProxyError (Exception):
 
 class NMCliProxy:
 
-    def runcmd (self, *args, Timeout=120, check=False) -> str:
-        """
-        The method run the system network manager nmcli in a subprocess
-        """
-        NMCLICMD = "nmcli"
-        try:
-            res = subprocess.run (
-                [NMCLICMD, *args],
-                capture_output = True,
-                text = True,
-                timeout = Timeout
-            )
-
-        except subprocess.TimeoutExpired as ex:
-            print (ex)
-            raise NMCliProxyError("No answer from nmcli")
-        except Exception as ex:
-            print (ex)
-            raise NMCliProxyError("Error calling nmcli", ex)
-
-        if check and res.returncode != 0:
-            print (res.stderr)
-            raise NMCliProxyError('nmcli error')
-
-        return res
-
-    def create_client(self, ifname: str, id: str, name: str, ssid: str, pwd: str, hidden: bool, timeout=30):
+    def create_client_connection(self, ifname: str, id: str, ssid: str, pwd: str,
+        hidden: bool, timeout=30):
         """
         Create a new connection as wifi client
 
@@ -47,11 +22,12 @@ class NMCliProxy:
         try:
             args = ["device", "wifi", "connect", ssid,
                     "ifname", ifname, "name", id]
-
-            if password:
+            print ("wifi creation", args)
+            if pwd:
                 args += ["password", pwd]
             if hidden:
                 args += ["hidden", "yes"]
+            print ("wifi creation", args)
 
             # ensure wifi is on
             self.runcmd("radio", "wifi", "on")
@@ -60,20 +36,31 @@ class NMCliProxy:
             self.runcmd("device", "wifi", "rescan", "ifname", ifname)
 
             # try to connect
-            self.runcmd(*args)
+            print ("wifi creation", args)
+            res = self.runcmd(*args, Timeout=timeout)
+            if res.returncode == 0:
+                return True
+            print ("wifi creation failed")
+            print (res.stdout)
+            print (res.stderr)
 
+            return False
         except Exception as ex:
-            print (ex)
+            print ("Exception in create_client_connection", ex)
 
+
+        return False
 
     def delete(self, id: str) -> bool:
         """
         Delete the connection identified by id
         """
         if self.is_exist(id):
-            self._run("connection", "delete", "id", id)
-        else:
+            res = self.runcmd("connection", "delete", "id", id)
+            if res.returncode == 0:
+                return True
 
+        return False
 
     def get_ip4_from_id (self, id: str) -> []:
         """
@@ -92,12 +79,15 @@ class NMCliProxy:
         return ip
 
     def list_connexions (self) -> []:
-        print ("list_connexions")
+        """
+        List all connections in NetworkManager. Return an array of connections,
+        each connections is an array of string fields
+        """
         clist = []
         try:
             res = self.runcmd("-t", "connection", "show")
             clist = self.parse_result_array(res.stdout)
-            print ("result clist", clist)
+
         except Exception as ex:
             print (ex)
             return clist
@@ -183,21 +173,53 @@ class NMCliProxy:
             result.append (elms)
         return result
 
+    def runcmd (self, *args, Timeout=120, check=False) -> str:
+        """
+        The method run the system network manager nmcli in a subprocess
+        """
+        NMCLICMD = "nmcli"
+        try:
+            res = subprocess.run (
+                [NMCLICMD, *args],
+                capture_output = True,
+                text = True,
+                timeout = Timeout
+            )
+
+        except subprocess.TimeoutExpired as ex:
+            print (ex)
+            raise NMCliProxyError("No answer from nmcli")
+        except Exception as ex:
+            print (ex)
+            raise NMCliProxyError("Error calling nmcli", ex)
+
+        if check and res.returncode != 0:
+            print (res.stderr)
+            raise NMCliProxyError('nmcli error')
+
+        return res
+
+
+def print_connexions_list (cnxs):
+    for cn in cnxs:
+        print (cn[0], ":Exist" if nmcli.is_exist(cn[0]) else ":Unknown")
+        print (cn[0], ":UP" if nmcli.is_up(cn[0]) else ":Down")
+
 if __name__ == '__main__':
     nmcli = NMCliProxy()
 
     cnxs = nmcli.list_connexions()
     wifi = ""
-    #search for wlan0
+    wifi_ifname = ""
+    print_connexions_list (cnxs)
+
+    #search for wifi
     for cn in cnxs:
         if cn[2] == "802-11-wireless":
             wifi = cn[0] # save wifi connection
+            wifi_ifname = cn[-1]
             print (cn[0], nmcli.get_ip4_from_id(cn[0]))
-    for cn in cnxs:
-        print (cn[0], ":UP" if nmcli.is_up(cn[0]) else ":Down")
 
-    for cn in cnxs:
-        print (cn[0], ":Exist" if nmcli.is_exist(cn[0]) else ":Unknown")
 
     print ("bidon", ":Exist" if nmcli.is_exist("bidon") else ":Unknown")
 
@@ -207,3 +229,31 @@ if __name__ == '__main__':
     print (wifi, ":UP" if nmcli.is_up(wifi) else ":Down")
     print ("enable wifi", "=>UP" if nmcli.if_up(wifi) else "=>Error")
     print (wifi, ":UP" if nmcli.is_up(wifi) else ":Down")
+
+    # try to delete the wifi connexion
+    if nmcli.delete (wifi):
+        print ("wifi cnx deleted")
+    else:
+        print ("wifi cnx delete error")
+
+    # display connection list after deletion
+    cnxs = nmcli.list_connexions()
+    print_connexions_list (cnxs)
+
+    #create wifi connexion
+    #ifname: str, id: str, ssid: str, pwd: str,
+    #hidden: bool
+    res = nmcli.create_client_connection(ifname=wifi_ifname,
+        id="maisonliffre-" + wifi_ifname,
+        ssid="maisonliffre",
+        pwd = "p02101967",
+        hidden=False
+    )
+    if res:
+        print ("wifi connection created")
+    else:
+        print ("wifi connection error")
+
+    # display connection list after creation
+    cnxs = nmcli.list_connexions()
+    print_connexions_list (cnxs)
