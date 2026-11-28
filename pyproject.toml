@@ -12,8 +12,8 @@ minversion = "8.0"
 addopts = ["--import-mode=importlib", "-vvvv"]
 pythonpath = ["app", "tests"]
 testpaths = [
-    "tests", "app"
-    
+    "tests",
+    "app"
 ]
 log_format = "%(asctime)s %(levelname)s %(message)s"
 log_date_format = "%Y-%m-%d %H:%M:%S"
