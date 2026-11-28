@@ -200,13 +200,25 @@ class NMCliProxy:
         return res
 
 
-def print_connexions_list (cnxs):
-    for cn in cnxs:
-        print (cn[0], ":Exist" if nmcli.is_exist(cn[0]) else ":Unknown")
-        print (cn[0], ":UP" if nmcli.is_up(cn[0]) else ":Down")
+
 
 if __name__ == '__main__':
+
+    from dotenv import dotenv_values
+
+    def print_connexions_list (cnxs):
+        for cn in cnxs:
+            print (cn[0], ":Exist" if nmcli.is_exist(cn[0]) else ":Unknown")
+            print (cn[0], ":UP" if nmcli.is_up(cn[0]) else ":Down")
+
     nmcli = NMCliProxy()
+
+    env = dotenv_values(".env")
+    print (env)
+    if "WIFI_SSID" not in env:
+        print ("WIFI_SSID not defined in .env file")
+    if "WIFI_PWD" not in env:
+        print ("WIFI_PWD not defined in .env file")
 
     cnxs = nmcli.list_connexions()
     wifi = ""
@@ -244,9 +256,9 @@ if __name__ == '__main__':
     #ifname: str, id: str, ssid: str, pwd: str,
     #hidden: bool
     res = nmcli.create_client_connection(ifname=wifi_ifname,
-        id="maisonliffre-" + wifi_ifname,
-        ssid="maisonliffre",
-        pwd = "p02101967",
+        id=env['WIFI_SSID'] + "-" + wifi_ifname,
+        ssid=env['WIFI_SSID'],
+        pwd = env['WIFI_PWD'],
         hidden=False
     )
     if res:
