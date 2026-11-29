@@ -349,7 +349,7 @@ class NMCliProxy:
         print (res)
         return res
 
-    def runcmd (self, *args, Timeout=120, check=False) -> str:
+    def runcmd (self, *args, Timeout=120, check=False) -> subprocess.CompletedProcess:
         """
         The method run the system network manager nmcli in a subprocess
         """
