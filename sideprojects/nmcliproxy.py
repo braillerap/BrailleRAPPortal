@@ -1,3 +1,41 @@
+# -*- coding: utf-8 -*-
+"""
+Filename: nmcliproxy.py
+
+Description:
+    This module define an interface with the Linux NetworkManager using the
+    command line interface "nmcli".
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software,
+and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS LICENSED UNDER
+              GNU GENERAL PUBLIC LICENSE
+               Version 3, 29 June 2007
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+This file is part of BrailleRAPPortal software.
+
+SPDX-FileCopyrightText: 2025-2026 Stephane GODIN <stephane@braillerap.org>
+
+SPDX-License-Identifier: GPL-3.0
+"""
+
 import os
 import shutil
 import subprocess
@@ -55,27 +93,16 @@ class NMCliProxy:
         Create a new connection as wifi Access Point
         """
 
-        """
-        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli dev wifi hotspot ifname wlan0 con-name BrailleRAP-AP ssid "BrailleRAP" password "02101967"
-        Error: Connection activation failed: 802.1X supplicant took too long to authenticate.
-        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con modify BrailleRAP-AP 802-11-wireless.band bg
-        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con modify BrailleRAP-AP 802-11-wireless.channel 6
-        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con modify BrailleRAP-AP 802-11-wireless-security.key-mgmt wpa-psk
-        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con modify BrailleRAP-AP 802-11-wireless-security.proto rsn
-        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con modify BrailleRAP-AP 802-11-wireless-security.pmf 1
-        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con up BrailleRAP-AP
-        Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/6)
-        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects#
-        """
-
         try:
-            self.rawcmd("connection", "add", "type", "wifi",
+            # build ap network interface
+            res = self.runcmd("connection", "add", "type", "wifi",
                           "ifname", ifname, "con-name", id,
                           "autoconnect", "no", "ssid", ssid)
+            if res.returncode != 0
+                return False
 
-            self.rawcmd("con", "show")
-
-            self.rawcmd(
+            # configure ap interface
+            res = self.runcmd(
                 "connection", "modify", "id", id,
                 "802-11-wireless.ssid", ssid,
                 "802-11-wireless.mode", "ap",
@@ -89,12 +116,19 @@ class NMCliProxy:
                 "802-11-wireless-security.pmf", "1",
                 "802-11-wireless-security.psk", pwd,
                 "ipv4.method", "shared",            # DHCP + NAT ?
-                "ipv4.addresses", "10.42.0.1/24",
+                "ipv4.addresses", "10.42.0.1/24",   # todo: set in parameters
                 "ipv6.method", "disabled",
             )
-            self.rawcmd("con", "up", id)
 
-            self.rawcmd("con", "show")
+            if res.returncode != 0
+                return False
+
+            # start the access point
+            res = self.runcmd("con", "up", id)
+
+            if res.returncode != 0
+                return False
+
         except Exception as ex:
             print (ex)
             return False
@@ -345,7 +379,17 @@ class NMCliProxy:
 
 
 if __name__ == '__main__':
-
+    """
+    This script is the first test for the NMCliProxy class.
+    Be aware that the script build and delete wifi interface to
+    test some nmcli features like connecting a wifi client or
+    creating an access point. The ethernet eth0 is never manipulated
+    by the script.
+    This script need root privileges to run (needed to create and delete
+    network interface)
+    This script need a .env file (not tracked in git) to define some variable,
+    like ssid or password.
+    """
     from dotenv import dotenv_values
     import time
 
@@ -483,7 +527,7 @@ if __name__ == '__main__':
     nmcli.if_reset (wifi_ifname)
 
     time.sleep (5)
-    
+
     print ("*** Available wifi network to join***")
     wavail = nmcli.dev_wifi_list()
     for wifi in wavail:
