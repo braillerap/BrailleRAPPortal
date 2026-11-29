@@ -22,24 +22,23 @@ class NMCliProxy:
         try:
             args = ["device", "wifi", "connect", ssid,
                     "ifname", ifname, "name", id]
-            print ("wifi creation", args)
+
             if pwd:
                 args += ["password", pwd]
             if hidden:
                 args += ["hidden", "yes"]
-            print ("wifi creation", args)
 
             # ensure wifi is on
             self.runcmd("radio", "wifi", "on")
 
-            # scan available wifi hotspot
+            # scan available wifi hotspot (refresh)
             self.runcmd("device", "wifi", "rescan", "ifname", ifname)
 
             # try to connect
-            print ("wifi creation", args)
             res = self.runcmd(*args, Timeout=timeout)
             if res.returncode == 0:
                 return True
+
             print ("wifi creation failed")
             print (res.stdout)
             print (res.stderr)
@@ -51,12 +50,77 @@ class NMCliProxy:
 
         return False
 
+    def create_ap_connection (self, ifname: str, id: str, ssid: str, pwd: str, channel : str):
+        """
+        Create a new connection as wifi Access Point
+        """
+
+        """
+        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli dev wifi hotspot ifname wlan0 con-name BrailleRAP-AP ssid "BrailleRAP" password "02101967"
+        Error: Connection activation failed: 802.1X supplicant took too long to authenticate.
+        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con modify BrailleRAP-AP 802-11-wireless.band bg
+        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con modify BrailleRAP-AP 802-11-wireless.channel 6
+        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con modify BrailleRAP-AP 802-11-wireless-security.key-mgmt wpa-psk
+        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con modify BrailleRAP-AP 802-11-wireless-security.proto rsn
+        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con modify BrailleRAP-AP 802-11-wireless-security.pmf 1
+        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects# nmcli con up BrailleRAP-AP
+        Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/6)
+        (venv) root@braillerapportal:/home/braillerap/work/BrailleRAPPortal/sideprojects#
+        """
+
+        try:
+            self.rawcmd("connection", "add", "type", "wifi",
+                          "ifname", ifname, "con-name", id,
+                          "autoconnect", "no", "ssid", ssid)
+
+            self.rawcmd("con", "show")
+
+            self.rawcmd(
+                "connection", "modify", "id", id,
+                "802-11-wireless.ssid", ssid,
+                "802-11-wireless.mode", "ap",
+                "802-11-wireless.band", "bg",
+                "802-11-wireless.channel", channel,
+                "802-11-wireless-security.key-mgmt", "wpa-psk",
+                "802-11-wireless-security.proto", "rsn",
+                "802-11-wireless-security.pairwise", "ccmp",
+                "802-11-wireless-security.group", "ccmp",
+                "802-11-wireless-security.proto", "rsn",
+                "802-11-wireless-security.pmf", "1",
+                "802-11-wireless-security.psk", pwd,
+                "ipv4.method", "shared",            # DHCP + NAT ?
+                "ipv4.addresses", "10.42.0.1/24",
+                "ipv6.method", "disabled",
+            )
+            self.rawcmd("con", "up", id)
+
+            self.rawcmd("con", "show")
+        except Exception as ex:
+            print (ex)
+            return False
+
+
+    def dev_wifi_list (self) -> []:
+        """
+        List available wifi network.
+        """
+
+        wlist = []
+        try:
+            res = self.runcmd("-t", "device", "wifi", "list")
+            wlist = self.parse_result_array(res.stdout)
+
+        except Exception as ex:
+            print (ex)
+
+        return wlist
+
     def delete(self, id: str) -> bool:
         """
         Delete the connection identified by id
         """
         if self.is_exist(id):
-            res = self.runcmd("connection", "delete", "id", id)
+            res = self.runcmd("con", "delete", "id", id)
             if res.returncode == 0:
                 return True
 
@@ -64,7 +128,7 @@ class NMCliProxy:
 
     def get_ip4_from_id (self, id: str) -> []:
         """
-        Return a string containing the IP V4 address assotiated with the
+        Return a array of string containing all IP V4 address assotiated with the
         connexion identified by id
         """
         ip = []
@@ -77,6 +141,22 @@ class NMCliProxy:
             print (ex)
 
         return ip
+
+    def get_if_details (self, netif: str) ->[]:
+        """
+        Return a string containing the details of the network interface
+        identified by netif
+        """
+        clist = []
+        try:
+            res = self.runcmd("-t", "device", "show", netif)
+            clist = self.parse_result_array(res.stdout)
+            for ipadr in clist:
+                ip.append (ipadr)
+        except Exception as ex:
+            print (ex)
+            return clist
+        return clist
 
     def list_connexions (self) -> []:
         """
@@ -93,12 +173,29 @@ class NMCliProxy:
             return clist
         return clist
 
+    def list_if (self) -> []:
+        """
+        List all network interface configured in NetworkManager. Return an array of
+        interface, each interface is an array of string fields
+        """
+        clist = []
+
+        try:
+            res = self.runcmd("-t", "device", "status")
+            clist = self.parse_result_array(res.stdout)
+
+        except Exception as ex:
+            print (ex)
+            return clist
+        return clist
+
+
     def if_down(self, id: str) -> bool:
         """
         Disable the connection identied by id (ifdown)
         """
         try:
-            result = self.runcmd("connection", "down", "id", id)
+            result = self.runcmd("con", "down", "id", id)
 
             # it seem there is a bug in nmcli which always return 0 and
             # error message is in stdout
@@ -121,8 +218,33 @@ class NMCliProxy:
         Disable the connection identied by id (ifdown)
         """
         try:
-            result = self.runcmd("connection", "up", "id", id)
+            result = self.runcmd("con", "up", "id", id)
 
+            if result.returncode == 0:
+                return True
+
+            return False
+
+        except Exception as ex:
+            print (ex)
+
+        return False
+
+    def if_reset (self, ifname:str) -> bool:
+        """
+        Restart network interface identified by ifname
+        """
+
+        try:
+            result = self.runcmd("device", "disconnect", ifname)
+            if result.returncode != 0:
+                return False
+
+            result = self.runcmd("device", "connect", ifname)
+            # it seem there is a bug in nmcli which always return 0 and
+            # error message is in stdout
+            #print (result.stderr)
+            #print (result)
             if result.returncode == 0:
                 return True
 
@@ -173,6 +295,26 @@ class NMCliProxy:
             result.append (elms)
         return result
 
+    def rawcmd (self, *args, Timeout=120) -> subprocess.CompletedProcess:
+        """
+        The method run the system network manager nmcli in a subprocess
+        and print stdout and stderr capture
+        for debug purpose only
+
+        """
+        NMCLICMD = "nmcli"
+
+        res = subprocess.run (
+                [NMCLICMD, *args],
+                capture_output = True,
+                text = True,
+                timeout = Timeout
+            )
+        print (res.stdout)
+        print (res.stderr)
+        print (res)
+        return res
+
     def runcmd (self, *args, Timeout=120, check=False) -> str:
         """
         The method run the system network manager nmcli in a subprocess
@@ -205,11 +347,14 @@ class NMCliProxy:
 if __name__ == '__main__':
 
     from dotenv import dotenv_values
+    import time
 
     def print_connexions_list (cnxs):
+        print ("#" * 80)
         for cn in cnxs:
-            print (cn[0], ":Exist" if nmcli.is_exist(cn[0]) else ":Unknown")
-            print (cn[0], ":UP" if nmcli.is_up(cn[0]) else ":Down")
+            print ([c for c in cn], ":", "Exist" if nmcli.is_exist(cn[0]) else "Unknown")
+            print ([c for c in cn], ":", "UP" if nmcli.is_up(cn[0]) else "Down")
+        print ("#" * 80)
 
     nmcli = NMCliProxy()
 
@@ -220,41 +365,76 @@ if __name__ == '__main__':
     if "WIFI_PWD" not in env:
         print ("WIFI_PWD not defined in .env file")
 
+    print ("")
+    print ("*** Display available interface ***")
+    ifs = nmcli.list_if ()
+    for net_if in ifs:
+        print ([field for field in net_if])
+
+    print ("")
+
     cnxs = nmcli.list_connexions()
     wifi = ""
     wifi_ifname = ""
     print_connexions_list (cnxs)
+    print ('')
 
     #search for wifi
+    print ("*** Check get_ip4_from_id() on wifi interface ***")
     for cn in cnxs:
         if cn[2] == "802-11-wireless":
             wifi = cn[0] # save wifi connection
             wifi_ifname = cn[-1]
             print (cn[0], nmcli.get_ip4_from_id(cn[0]))
+    print ('')
+    if wifi == '' or wifi_ifname == '':
+        print ("*** Create a test wifi interface ***")
+        res = nmcli.create_client_connection(ifname="wlan0",
+            id=env['WIFI_SSID'] + "-" + "wlan0",
+            ssid=env['WIFI_SSID'],
+            pwd = env['WIFI_PWD'],
+            hidden=False
+        )
+        if res:
+            print ("wifi connection", env['WIFI_SSID'],  "created")
+            wifi = env['WIFI_SSID'] + "-" + "wlan0"
+            wifi_ifname = 'wlan0'
+        else:
+            print ("wifi connection", env['WIFI_SSID'], "error on creation")
+            exit(1)
+        print ('')
 
-
+    print ("*** Check is_exist() on unknown interface ***")
     print ("bidon", ":Exist" if nmcli.is_exist("bidon") else ":Unknown")
+    print ('')
 
     # try to disable wifi => eth0 connexion needed for terminal
     # need root privilege
-    print ("disable wifi", "=>Down" if nmcli.if_down(wifi) else "=>Error")
+    print ("*** Check if_down() / if_up() on wifi interface ***")
+    print ("disable wifi on ", wifi, "=>OK" if nmcli.if_down(wifi) else "=>Error")
     print (wifi, ":UP" if nmcli.is_up(wifi) else ":Down")
-    print ("enable wifi", "=>UP" if nmcli.if_up(wifi) else "=>Error")
+    print ("enable wifi on", wifi, "=>OK" if nmcli.if_up(wifi) else "=>Error")
     print (wifi, ":UP" if nmcli.is_up(wifi) else ":Down")
+    print ('')
+
 
     # try to delete the wifi connexion
+    print ("*** Check delete() on wifi interface ***")
     if nmcli.delete (wifi):
-        print ("wifi cnx deleted")
+        print ("wifi cnx ",wifi , "deleted")
     else:
-        print ("wifi cnx delete error")
+        print ("wifi cnx delete error on ", wifi)
+    print ('')
 
     # display connection list after deletion
     cnxs = nmcli.list_connexions()
     print_connexions_list (cnxs)
+    print ('')
 
     #create wifi connexion
     #ifname: str, id: str, ssid: str, pwd: str,
     #hidden: bool
+    print ("*** Check create_client_connection() on wifi interface ***")
     res = nmcli.create_client_connection(ifname=wifi_ifname,
         id=env['WIFI_SSID'] + "-" + wifi_ifname,
         ssid=env['WIFI_SSID'],
@@ -262,10 +442,66 @@ if __name__ == '__main__':
         hidden=False
     )
     if res:
-        print ("wifi connection created")
+        print ("wifi connection", env['WIFI_SSID'],  "created")
     else:
-        print ("wifi connection error")
+        print ("wifi connection", env['WIFI_SSID'], "error on creation")
+    print ('')
 
     # display connection list after creation
     cnxs = nmcli.list_connexions()
     print_connexions_list (cnxs)
+
+
+    # disable and delete wifi client
+    nmcli.if_down (wifi)
+    nmcli.delete (wifi)
+
+    #create wifi AP
+    #create_ap_connection (self, ifname: str, id: str, ssid: str, pwd: str, channel : str):
+    print ("*** Check create_ap_connection() on wifi interface ***")
+    AP_id = "BrailleRAP-AP"
+    nmcli.create_ap_connection(ifname= wifi_ifname, id= AP_id, ssid="BrailleRAP", pwd="1234567890", channel="6")
+
+    time.sleep (5)
+    # display connection list after creation
+    cnxs = nmcli.list_connexions()
+    print_connexions_list (cnxs)
+
+    print ("*** delete AP  ***")
+    nmcli.if_down (AP_id)
+    nmcli.delete (AP_id)
+
+
+
+    cnxs = nmcli.list_connexions()
+    print_connexions_list (cnxs)
+    print ("")
+
+    time.sleep (5)
+
+    print ("*** Reset", wifi_ifname,  "***")
+    nmcli.if_reset (wifi_ifname)
+
+    time.sleep (5)
+    
+    print ("*** Available wifi network to join***")
+    wavail = nmcli.dev_wifi_list()
+    for wifi in wavail:
+        print ([field for field in wifi])
+
+    print ("*** Check create_client_connection() on wifi interface ***")
+    res = nmcli.create_client_connection(ifname=wifi_ifname,
+        id=env['WIFI_SSID'] + "-" + wifi_ifname,
+        ssid=env['WIFI_SSID'],
+        pwd = env['WIFI_PWD'],
+        hidden=False
+    )
+
+
+
+
+    if res:
+        print ("wifi connection", env['WIFI_SSID'],  "created")
+    else:
+        print ("wifi connection", env['WIFI_SSID'], "error on creation")
+    print ('')
