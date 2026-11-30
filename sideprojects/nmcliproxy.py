@@ -88,7 +88,7 @@ class NMCliProxy:
 
         return False
 
-    def create_ap_connection (self, ifname: str, id: str, ssid: str, pwd: str, channel : str):
+    def create_ap_connection (self, ifname: str, id: str, ssid: str, pwd: str, channel : str) -> bool:
         """
         Create a new connection as wifi Access Point
         """
@@ -98,9 +98,10 @@ class NMCliProxy:
             res = self.runcmd("connection", "add", "type", "wifi",
                           "ifname", ifname, "con-name", id,
                           "autoconnect", "no", "ssid", ssid)
-            if res.returncode != 0:
-                return False
+        except Exception as ex:
+            print (ex)
 
+        try:
             # configure ap interface
             res = self.runcmd(
                 "connection", "modify", "id", id,
@@ -120,19 +121,18 @@ class NMCliProxy:
                 "ipv6.method", "disabled",
             )
 
-            if res.returncode != 0:
-                return False
+        except Exception as ex:
+            print (ex)
 
+        try:
             # start the access point
             res = self.runcmd("con", "up", id)
-
-            if res.returncode != 0:
-                return False
 
         except Exception as ex:
             print (ex)
             return False
 
+        return True
 
     def dev_wifi_list (self) -> []:
         """

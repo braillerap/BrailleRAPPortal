@@ -42,6 +42,13 @@ from dotenv import dotenv_values
 env = dotenv_values(".env")
 print (env)
 
+def get_channel_from_iw_info (info:[]) -> str:
+    field = 'channel'
+    for line in info:
+        if field in line:
+            if field == line[0]:
+                return line[1]
+    return ''
 
 def wifi_ap_to_client ():
     iw = IWProxy()
@@ -83,17 +90,16 @@ def wifi_ap_to_client ():
     print ("get client connexion channel")
     ifdetails = nmcli.get_if_details ('wlan0')
     condetails = nmcli.get_cnx_details (wifi_id)
+    iwdetails = iw.if_detail ('wlan0')
 
+    channel = get_channel_from_iw_info (iwdetails)
+    print ("found channel", channel)
 
+    time.sleep (10)
 
-    for l in ifdetails:
-        print (l)
-    for l in condetails:
-        print (l)
-
-    print ("create ap on channel 11")
+    print ("create ap on channel", channel)
     AP_id = "BrailleRAP-AP"
-    nmcli.create_ap_connection(ifname= "ap0", id= AP_id, ssid="BrailleRAP", pwd="1234567890", channel="11")
+    nmcli.create_ap_connection(ifname= "ap0", id= AP_id, ssid="BrailleRAP", pwd="1234567890", channel=channel)
 
     time.sleep (5)
     # display connection list after creation
@@ -111,6 +117,7 @@ def clear_wifi_con ():
     wif = iw.list_if ()
     for netif in wif:
         print ("=>", netif)
+
     netcons = nmcli.list_connexions ()
     for cnx in netcons:
         print (cnx)
@@ -118,6 +125,10 @@ def clear_wifi_con ():
     # search for wifi client on wlan0
     for cnx in netcons:
         if cnx[-1] == "wlan0":
+            print ("delete", cnx[0])
+            nmcli.if_down (cnx[0])
+            nmcli.delete (cnx[0])
+        elif cnx[2] == "802-11-wireless":
             print ("delete", cnx[0])
             nmcli.if_down (cnx[0])
             nmcli.delete (cnx[0])

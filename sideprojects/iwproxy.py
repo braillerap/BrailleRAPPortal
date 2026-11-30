@@ -95,9 +95,38 @@ class IWProxy:
 
         return True
 
+    def if_detail (self, netif) -> []:
+        """
+        The method return an array of string containing interface (dev) details
+        iw dev wlan0 info
+        """
+        infos =[]
+        try:
+            res = self.runcmd(
+                "dev", netif,
+                "info"
+                )
+
+            if res.returncode == 0:
+                out = res.stdout.splitlines ()
+                for line in out:
+                    fields = line.expandtabs (1).strip().split(' ')
+
+                    infos.append(fields)
+
+
+        except IWProxyError as ex:
+            print (ex)
+            return infos
+        except Exception as ex:
+            print (ex)
+            return infos
+
+        return infos
+
     def list_if (self) -> []:
         """
-        The methode return a array of strings containing interface names
+        The method return a array of strings containing interface names
 
         iw dev
         """
