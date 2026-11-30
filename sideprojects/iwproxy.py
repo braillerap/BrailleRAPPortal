@@ -123,7 +123,7 @@ class IWProxy:
 
         return ifs
 
-    def runcmd (self, *args, Timeout=120, check=False) -> str:
+    def runcmd (self, *args, Timeout=120, check=True) -> str:
         """
         The method run the system Wireless kernel utility iw in a subprocess
         """
@@ -135,8 +135,8 @@ class IWProxy:
                 text = True,
                 timeout = Timeout
             )
-            print (res.stdout)
-            print (res.stderr)
+            #print (res.stdout)
+            #print (res.stderr)
         except subprocess.TimeoutExpired as ex:
             print (ex)
             raise IWProxyError("No answer from iw")
@@ -192,4 +192,4 @@ if __name__ == '__main__':
 
     wif = iw.list_if ()
     for netif in wif:
-        print ("=>", netif)    
+        print ("=>", netif)

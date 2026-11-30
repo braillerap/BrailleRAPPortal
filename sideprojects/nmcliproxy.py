@@ -98,7 +98,7 @@ class NMCliProxy:
             res = self.runcmd("connection", "add", "type", "wifi",
                           "ifname", ifname, "con-name", id,
                           "autoconnect", "no", "ssid", ssid)
-            if res.returncode != 0
+            if res.returncode != 0:
                 return False
 
             # configure ap interface
@@ -120,13 +120,13 @@ class NMCliProxy:
                 "ipv6.method", "disabled",
             )
 
-            if res.returncode != 0
+            if res.returncode != 0:
                 return False
 
             # start the access point
             res = self.runcmd("con", "up", id)
 
-            if res.returncode != 0
+            if res.returncode != 0:
                 return False
 
         except Exception as ex:
@@ -160,6 +160,23 @@ class NMCliProxy:
 
         return False
 
+    def get_cnx_details (self, id: str) ->[]:
+        """
+        Return a string containing the details of the network connexion
+        identified by id
+        """
+        clist = []
+        try:
+            res = self.runcmd("-t", "con", "show", id)
+            if res.returncode == 0:
+                properties = self.parse_result_array(res.stdout)
+                for property in properties:
+                    clist.append (property)
+        except Exception as ex:
+            print (ex)
+            return clist
+        return clist
+
     def get_ip4_from_id (self, id: str) -> []:
         """
         Return a array of string containing all IP V4 address assotiated with the
@@ -168,9 +185,10 @@ class NMCliProxy:
         ip = []
         try:
             res = self.runcmd("-t", "-g", "IP4.ADDRESS", "connection", "show", "id", id)
-            clist = self.parse_result_array(res.stdout)
-            for ipadr in clist:
-                ip.append (ipadr)
+            if res.returncode == 0:
+                clist = self.parse_result_array(res.stdout)
+                for ipadr in clist:
+                    ip.append (ipadr)
         except Exception as ex:
             print (ex)
 
@@ -184,9 +202,10 @@ class NMCliProxy:
         clist = []
         try:
             res = self.runcmd("-t", "device", "show", netif)
-            clist = self.parse_result_array(res.stdout)
-            for ipadr in clist:
-                ip.append (ipadr)
+            if res.returncode == 0:
+                properties = self.parse_result_array(res.stdout)
+                for property in properties:
+                    clist.append (property)
         except Exception as ex:
             print (ex)
             return clist
