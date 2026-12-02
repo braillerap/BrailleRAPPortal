@@ -134,9 +134,28 @@ class NMCliProxy:
 
         return True
 
+    def dev_if_list (self) -> []:
+        """
+        List available network interface
+
+        nmcli -t device
+        """
+
+        iflist = []
+        try:
+            res = self.runcmd("-t", "device")
+            iflist = self.parse_result_array(res.stdout)
+
+        except Exception as ex:
+            print (ex)
+
+        return iflist
+
     def dev_wifi_list (self) -> []:
         """
         List available wifi network.
+
+        nmcli -t device wifi list
         """
 
         wlist = []
@@ -207,9 +226,65 @@ class NMCliProxy:
                 for property in properties:
                     clist.append (property)
         except Exception as ex:
-            print (ex)
             return clist
         return clist
+
+    def select_lowest_signal_channel (self, neighbour:{}) -> int:
+        """
+        The method return the channel with less power in it: "neighbour"
+        dict of available channels with power from present wifi network
+        {1:[5,25,30],6:[25,8],11:[0]} => return 11 (empty channel)
+        """
+        noise = {}
+        for c in neighbour:
+            noise[c] = max(neighbour[c])
+            best = c
+        minpower = noise[c]
+
+        for c in noise:
+            if noise[c] < minpower:
+                best = c
+                minpower = noise[c]
+
+        return best
+
+    def guess_channel_for_ap (self) -> str:
+        """
+        The function scan available wifi  network and compute the least
+        busy channel
+        """
+        defaultchannel = [1,6,11]
+        neighbour = {}
+        bestchannel = -1
+
+        wnets = self.dev_wifi_list()
+
+        for wnet in wnets:
+            if len(wnet) > 5:
+                try:
+                    chan = int(wnet[-5])
+                    power = int(wnet[-3])
+                except Exception as ex:
+                    print (ex)
+                    continue
+                if not chan in neighbour:
+                    neighbour[chan] = [power]
+                else:
+                    neighbour[chan].append(power)
+
+        for c in defaultchannel:
+            if c not in neighbour:
+                #neighbour[c] = [0]
+                bestchannel = c # prefer the empty channel
+
+        if bestchannel < 0:
+            # all defaut are occupied
+            # select the one with lowest level
+            bestchannel = self.select_lowest_signal_channel(neighbour)
+
+
+
+        return str(bestchannel)
 
     def list_connexions (self) -> []:
         """

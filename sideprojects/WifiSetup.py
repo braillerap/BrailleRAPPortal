@@ -39,112 +39,116 @@ from iwproxy import IWProxy, IWProxyError
 from nmcliproxy import NMCliProxy, NMCliProxyError
 from dotenv import dotenv_values
 
-env = dotenv_values(".env")
-print (env)
+ACCESS_POINT_NETIF = "ap0"
 
-def get_channel_from_iw_info (info:[]) -> str:
-    field = 'channel'
-    for line in info:
-        if field in line:
-            if field == line[0]:
-                return line[1]
-    return ''
+class WifiSetup:
+    def get_channel_from_iw_info (self, info:[]) -> str:
+        field = 'channel'
+        for line in info:
+            if field in line:
+                if field == line[0]:
+                    return line[1]
+        return ''
 
-def wifi_ap_to_client ():
-    iw = IWProxy()
-    nmcli = NMCliProxy()
+    def start_wifi_ap (self,
+        AP_ssid: str,
+        AP_pwd:str,
+        AP_network:str
+        ):
+        pass
 
-    wifi_ifname = "wlan0"
-    wifi_id = ""
-    wif = iw.list_if ()
-    for netif in wif:
-        print ("=>", netif, wifi_ifname)
+    def start_wifi_ap_to_client (self,
+                client_ifname:str,
+                client_ssid:str,
+                client_pwd:str,
+                client_hidden: bool,
+                AP_ssid: str,
+                AP_pwd:str,
+                AP_network:str
+                ):
+        iw = IWProxy()
+        nmcli = NMCliProxy()
 
 
-    print ("start client connexion to ", env['WIFI_SSID'])
-    res = nmcli.create_client_connection(ifname=wifi_ifname,
-        id=env['WIFI_SSID'] + "-" + wifi_ifname,
-        ssid=env['WIFI_SSID'],
-        pwd = env['WIFI_PWD'],
-        hidden=False
-    )
-    if res:
-        print ("connected to ", env['WIFI_SSID'])
+        wifi_id = ""
+        wif = iw.list_if ()
 
-    cnxs = nmcli.list_connexions()
-    for cn in cnxs:
-        if cn[2] == "802-11-wireless":
-            wifi_id = cn[0] # save wifi connection
-            wifi_ifname = cn[-1]
-            print (cn[0], nmcli.get_ip4_from_id(cn[0]))
+        print ("start client connexion to ", client_ssid)
+        res = nmcli.create_client_connection(ifname=client_ifname,
+            id= client_ssid + "-" + client_ifname,
+            ssid= client_ssid,
+            pwd= client_pwd,
+            hidden=client_hidden
+        )
+        if res:
+            print ("connected to ", client_ssid)
 
-    print ("create virtual if ap0 for access point ")
-    if iw.create_virtual_if (parent_if="wlan0", virtual_if="ap0", if_type="__ap"):
-        print ("ap0 interface created")
-    else:
-        print ("Error while creating interface ap0")
-        return
+        cnxs = nmcli.list_connexions()
+        for cn in cnxs:
+            if cn[2] == "802-11-wireless":
+                wifi_id = cn[0] # save wifi connection
+                wifi_ifname = cn[-1]
+                print (cn[0], nmcli.get_ip4_from_id(cn[0]))
 
-    time.sleep(5)
+        print ("create virtual if ap0 for access point ")
+        if iw.create_virtual_if (parent_if=client_ifname, virtual_if=ACCESS_POINT_NETIF, if_type="__ap"):
+            print ("ap0 interface created")
+        else:
+            print ("Error while creating interface ap0")
+            return
 
-    print ("get client connexion channel")
-    ifdetails = nmcli.get_if_details ('wlan0')
-    condetails = nmcli.get_cnx_details (wifi_id)
-    iwdetails = iw.if_detail ('wlan0')
+        time.sleep(5)
 
-    channel = get_channel_from_iw_info (iwdetails)
-    print ("found channel", channel)
+        print ("get client connexion channel")
+        ifdetails = nmcli.get_if_details (client_ifname)
+        condetails = nmcli.get_cnx_details (wifi_id)
+        iwdetails = iw.if_detail (client_ifname)
 
-    time.sleep (10)
+        channel = self.get_channel_from_iw_info (iwdetails)
+        print ("found channel", channel)
 
-    print ("create ap on channel", channel)
-    AP_id = "BrailleRAP-AP"
-    nmcli.create_ap_connection(ifname= "ap0", id= AP_id, ssid="BrailleRAP", pwd="1234567890", channel=channel)
+        time.sleep (10)
 
-    time.sleep (5)
-    # display connection list after creation
-    cnxs = nmcli.list_connexions()
-    for cn in cnxs:
-        print (" ".join(cn))
+        print ("create ap on channel", channel)
+        AP_id = "BrailleRAP-AP"
+        nmcli.create_ap_connection(ifname= ACCESS_POINT_NETIF,
+            id= AP_id, ssid=AP_ssid,
+            pwd=AP_pwd,
+            channel=channel)
 
-def clear_wifi_con ():
-    """
-    The functions clear all wifi connections
-    """
-    iw = IWProxy()
-    nmcli = NMCliProxy()
+        time.sleep (5)
+        # display connection list after creation
+        cnxs = nmcli.list_connexions()
+        for cn in cnxs:
+            print (" ".join(cn))
 
-    wif = iw.list_if ()
-    for netif in wif:
-        print ("=>", netif)
+    def clear_wifi_con (self):
+        """
+        The functions clear all wifi connections
+        """
+        iw = IWProxy()
+        nmcli = NMCliProxy()
 
-    netcons = nmcli.list_connexions ()
-    for cnx in netcons:
-        print (cnx)
+        wif = iw.list_if ()
 
-    # search for wifi client on wlan0
-    for cnx in netcons:
-        if cnx[-1] == "wlan0":
-            print ("delete", cnx[0])
-            nmcli.if_down (cnx[0])
-            nmcli.delete (cnx[0])
-        elif cnx[2] == "802-11-wireless":
-            print ("delete", cnx[0])
-            nmcli.if_down (cnx[0])
-            nmcli.delete (cnx[0])
+        netcons = nmcli.list_connexions ()
+        for cnx in netcons:
+            print (cnx)
 
-    # search for virtual ap0
-    for wifi in wif:
-        if wifi == "ap0":
-            iw.delete_virtual_if ("ap0")
+        # search for wifi client on wlan0
+        for cnx in netcons:
+            if cnx[-1] == "wlan0":
+                nmcli.if_down (cnx[0])
+                nmcli.delete (cnx[0])
+            elif cnx[2] == "802-11-wireless":
+                nmcli.if_down (cnx[0])
+                nmcli.delete (cnx[0])
 
-    netcons = nmcli.list_connexions ()
-    for cnx in netcons:
-        print (cnx)
+        # search for virtual ap0
+        for wifi in wif:
+            if wifi == ACCESS_POINT_NETIF:
+                iw.delete_virtual_if (ACCESS_POINT_NETIF)
 
-    wif = iw.list_if ()
-    for netif in wif:
-        print ("=>", netif)
 
 
 
@@ -152,6 +156,35 @@ if __name__ == '__main__':
     from dotenv import dotenv_values
     import time
 
+    env = dotenv_values(".env")
+    print (env)
 
-    clear_wifi_con ()
-    wifi_ap_to_client ()
+    setup = WifiSetup ()
+
+    setup.clear_wifi_con ()
+
+    setup.start_wifi_ap_to_client (
+        client_ifname = 'wlan0',
+        client_ssid = env['WIFI_SSID'],
+        client_pwd = env['WIFI_PWD'],
+        client_hidden = False,
+        AP_ssid = "BrailleRAPAP",
+        AP_pwd="1234567890",
+        AP_network="10.42.0.1/24"
+    )
+    """
+    client_ifname:str,
+    client_ssid:str,
+    client_pwd:str,
+    client_hidden: bool,
+    AP_ssid: str,
+    AP_pwd:str,
+    AP_network:str
+
+    res = nmcli.create_client_connection(ifname=wifi_ifname,
+        id=env['WIFI_SSID'] + "-" + wifi_ifname,
+        ssid=env['WIFI_SSID'],
+        pwd = env['WIFI_PWD'],
+        hidden=False
+    )
+    """
