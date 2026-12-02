@@ -51,11 +51,45 @@ class WifiSetup:
         return ''
 
     def start_wifi_ap (self,
+        wifi_ifname: str,
         AP_ssid: str,
         AP_pwd:str,
         AP_network:str
         ):
-        pass
+        iw = IWProxy()
+        nmcli = NMCliProxy()
+
+
+        wifi_id = ""
+        wif = iw.list_if ()
+
+
+        print ("create virtual if ap0 for access point ")
+        if iw.create_virtual_if (parent_if=wifi_ifname, virtual_if=ACCESS_POINT_NETIF, if_type="__ap"):
+            print ("ap0 interface created")
+        else:
+            print ("Error while creating interface ap0")
+            return
+
+        time.sleep(5)
+
+        print ("guess good channel")
+        channel = nmcli.guess_channel_for_ap ()
+
+
+        print ("create ap on channel", channel)
+        AP_id = "BrailleRAP-AP"
+        nmcli.create_ap_connection(ifname= ACCESS_POINT_NETIF,
+            id= AP_id,
+            ssid=AP_ssid,
+            pwd=AP_pwd,
+            channel=channel)
+
+        time.sleep (5)
+        # display connection list after creation
+        cnxs = nmcli.list_connexions()
+        for cn in cnxs:
+            print (" ".join(cn))
 
     def start_wifi_ap_to_client (self,
                 client_ifname:str,
@@ -163,6 +197,7 @@ if __name__ == '__main__':
 
     setup.clear_wifi_con ()
 
+    """
     setup.start_wifi_ap_to_client (
         client_ifname = 'wlan0',
         client_ssid = env['WIFI_SSID'],
@@ -173,18 +208,9 @@ if __name__ == '__main__':
         AP_network="10.42.0.1/24"
     )
     """
-    client_ifname:str,
-    client_ssid:str,
-    client_pwd:str,
-    client_hidden: bool,
-    AP_ssid: str,
-    AP_pwd:str,
-    AP_network:str
-
-    res = nmcli.create_client_connection(ifname=wifi_ifname,
-        id=env['WIFI_SSID'] + "-" + wifi_ifname,
-        ssid=env['WIFI_SSID'],
-        pwd = env['WIFI_PWD'],
-        hidden=False
+    setup.start_wifi_ap (
+        wifi_ifname = 'wlan0',
+        AP_ssid = "BrailleRAPAP",
+        AP_pwd="1234567890",
+        AP_network="10.42.0.1/24"
     )
-    """
