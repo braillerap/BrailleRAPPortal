@@ -50,6 +50,7 @@ class WifiSetup:
                     return line[1]
         return ''
 
+
     def start_wifi_ap (self,
         wifi_ifname: str,
         AP_ssid: str,
@@ -64,21 +65,17 @@ class WifiSetup:
         wif = iw.list_if ()
 
 
-        print ("create virtual if ap0 for access point ")
-        if iw.create_virtual_if (parent_if=wifi_ifname, virtual_if=ACCESS_POINT_NETIF, if_type="__ap"):
-            print ("ap0 interface created")
-        else:
-            print ("Error while creating interface ap0")
-            return
+
+        if not iw.create_virtual_if (parent_if=wifi_ifname, virtual_if=ACCESS_POINT_NETIF, if_type="__ap"):
+            return (False)
 
         time.sleep(5)
 
-        print ("guess good channel")
+        # guess a good channel
         channel = nmcli.guess_channel_for_ap ()
 
-
-        print ("create ap on channel", channel)
-        AP_id = "BrailleRAP-AP"
+        # start the AP
+        AP_id = AP_ssid + "-" + ACCESS_POINT_NETIF
         nmcli.create_ap_connection(ifname= ACCESS_POINT_NETIF,
             id= AP_id,
             ssid=AP_ssid,
@@ -114,8 +111,7 @@ class WifiSetup:
             pwd= client_pwd,
             hidden=client_hidden
         )
-        if res:
-            print ("connected to ", client_ssid)
+
 
         cnxs = nmcli.list_connexions()
         for cn in cnxs:
@@ -125,26 +121,24 @@ class WifiSetup:
                 print (cn[0], nmcli.get_ip4_from_id(cn[0]))
 
         print ("create virtual if ap0 for access point ")
-        if iw.create_virtual_if (parent_if=client_ifname, virtual_if=ACCESS_POINT_NETIF, if_type="__ap"):
-            print ("ap0 interface created")
-        else:
-            print ("Error while creating interface ap0")
-            return
+        if not iw.create_virtual_if (parent_if=client_ifname, virtual_if=ACCESS_POINT_NETIF, if_type="__ap"):
+            res = False
+            return (False)
 
         time.sleep(5)
 
-        print ("get client connexion channel")
+
         ifdetails = nmcli.get_if_details (client_ifname)
         condetails = nmcli.get_cnx_details (wifi_id)
         iwdetails = iw.if_detail (client_ifname)
 
         channel = self.get_channel_from_iw_info (iwdetails)
-        print ("found channel", channel)
+
 
         time.sleep (10)
 
-        print ("create ap on channel", channel)
-        AP_id = "BrailleRAP-AP"
+
+        AP_id = AP_ssid + "-" + ACCESS_POINT_NETIF
         nmcli.create_ap_connection(ifname= ACCESS_POINT_NETIF,
             id= AP_id, ssid=AP_ssid,
             pwd=AP_pwd,
@@ -155,6 +149,24 @@ class WifiSetup:
         cnxs = nmcli.list_connexions()
         for cn in cnxs:
             print (" ".join(cn))
+
+    def start_wifi_client (self,
+        client_ifname:str,
+        client_ssid:str,
+        client_pwd:str,
+        client_hidden: bool
+        ) -> bool:
+
+        nmcli = NMCliProxy()
+
+        print ("start client connexion to ", client_ssid)
+        res = nmcli.create_client_connection(ifname=client_ifname,
+            id= client_ssid + "-" + client_ifname,
+            ssid= client_ssid,
+            pwd= client_pwd,
+            hidden=client_hidden
+        )
+        return res
 
     def clear_wifi_con (self):
         """
@@ -190,27 +202,52 @@ if __name__ == '__main__':
     from dotenv import dotenv_values
     import time
 
-    env = dotenv_values(".env")
-    print (env)
+    def main ():
 
-    setup = WifiSetup ()
+        env = dotenv_values(".env")
+        print (env)
 
-    setup.clear_wifi_con ()
+        if not 'WIFI_SSID' in env:
+            print ("WIFI_SSID must be defined in .env file")
+            return
+        if not 'WIFI_PWD' in env:
+            print ("WIFI_PWD must be defined in .env file")
+            return
+        if not 'WIFI_CONFIG' in env:
+            print ("WIFI_CONFIG must be defined in .env file")
+            return
+        setup = WifiSetup ()
 
-    """
-    setup.start_wifi_ap_to_client (
-        client_ifname = 'wlan0',
-        client_ssid = env['WIFI_SSID'],
-        client_pwd = env['WIFI_PWD'],
-        client_hidden = False,
-        AP_ssid = "BrailleRAPAP",
-        AP_pwd="1234567890",
-        AP_network="10.42.0.1/24"
-    )
-    """
-    setup.start_wifi_ap (
-        wifi_ifname = 'wlan0',
-        AP_ssid = "BrailleRAPAP",
-        AP_pwd="1234567890",
-        AP_network="10.42.0.1/24"
-    )
+        setup.clear_wifi_con ()
+
+        if env['WIFI_CONFIG'] == '0':
+            print ("starting Wifi AP and client")
+            setup.start_wifi_ap_to_client (
+                client_ifname = 'wlan0',
+                client_ssid = env['WIFI_SSID'],
+                client_pwd = env['WIFI_PWD'],
+                client_hidden = False,
+                AP_ssid = "BrailleRAPAP",
+                AP_pwd="1234567890",
+                AP_network="10.42.0.1/24"
+            )
+
+        elif env['WIFI_CONFIG'] == '1':
+            print ("starting Wifi AP ")
+            setup.start_wifi_ap (
+                wifi_ifname = 'wlan0',
+                AP_ssid = "BrailleRAPAP",
+                AP_pwd="1234567890",
+                AP_network="10.42.0.1/24"
+            )
+
+        elif env['WIFI_CONFIG'] == '2':
+            print ("starting Wifi Client ")
+            setup.start_wifi_client (
+                client_ifname = 'wlan0',
+                client_ssid = env['WIFI_SSID'],
+                client_pwd = env['WIFI_PWD'],
+                client_hidden = False
+            )
+
+    main()
