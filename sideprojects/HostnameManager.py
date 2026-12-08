@@ -80,6 +80,7 @@ class HostnameDBUSInterface(DbusInterfaceCommon, interface_name=HOSTNAME_IFACE):
     """SetHostname(in  s hostname,
                   in  b interactive);
     """
+    @dbus_method('sb')
     def SetStaticHostname(self, hostname: str,
                           interactive: bool):
         raise NotImplementedError
