@@ -77,6 +77,17 @@ class HostnameDBUSInterface(DbusInterfaceCommon, interface_name=HOSTNAME_IFACE):
     def PrettyHostname(self) -> str:
         raise NotImplementedError
 
+    """SetHostname(in  s hostname,
+                  in  b interactive);
+    """
+    def SetStaticHostname(self, hostname: str,
+                          interactive: bool):
+        raise NotImplementedError 
+    """
+     SetPrettyHostname(in  s hostname,
+                        in  b interactive);
+    """
+
 class HostnameManager:
     """
     Utility class to set system hostname via d-bus.
@@ -139,19 +150,42 @@ class HostnameManager:
         """
         if not self.validate(hostname):
             return False
-        """
+        
         try:
+            self.proxy.SetStaticHostname(hostname)    
 
         except SdBusBaseError as ex:
             print (ex)
             return False
-        """
+        
         return True
 
 
 
 if __name__ == '__main__':
-    host = HostnameManager ()
-    print ("Hostname", host.get_hostname())
-    print ("StaticHostname", host.get_static_hostname())
-    print ("Pretty",host.get_pretty_hostname())
+    import sys
+
+    def main ():
+        host = HostnameManager ()
+        
+        print (argv)
+
+        print ("Hostname", host.get_hostname())
+        print ("StaticHostname", host.get_static_hostname())
+        print ("Pretty", host.get_pretty_hostname())
+
+        ###################################################
+        
+
+        if len (sys) > 1:
+            newhostname = sys.argv[1]
+            print ("set hosname :", newhostname)
+            host.set_hostname (newhostname)
+            print ("Hostname", host.get_hostname())
+            print ("StaticHostname", host.get_static_hostname())
+            print ("Pretty", host.get_pretty_hostname())
+
+
+        
+    main()
+    
