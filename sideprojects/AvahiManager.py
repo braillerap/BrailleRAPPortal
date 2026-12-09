@@ -50,7 +50,6 @@ SYSTEMD_BUS_NAME = "org.freedesktop.systemd1"
 SYSTEMD_PATH = "/org/freedesktop/systemd1"
 
 SYSTEMD_IFACE_MANAGER = "org.freedesktop.systemd1.Manager"
-SYSTEMD_IFACE_UNIT = "org.freedesktop.systemd1.Unit"
 
 
 class SystemdManagerError(Exception):
@@ -91,16 +90,7 @@ class SystemdManagerDBUSInterface(DbusInterfaceCommon, interface_name=SYSTEMD_IF
 
 
 
-class SystemdUnitDBUSInterface(DbusInterfaceCommon, interface_name=SYSTEMD_IFACE_UNIT):
-    """org.freedesktop.systemd1.Unit (only the properties we need)."""
 
-    @dbus_property()
-    def active_state(self) -> str:
-        raise NotImplementedError
-
-    @dbus_property()
-    def sub_state(self) -> str:
-        raise NotImplementedError
 
 class SystemdManager:
     def __init__ (self):
@@ -111,6 +101,15 @@ class SystemdManager:
                 bus=self.bus,
             )
 
+    def GetUnit (self, name:str):
+        """
+        DBUS call getunit on systemd interface
+        """
+        try:
+            job = self.proxy.GetUnit(name)
+            return job
+        except SdBusBaseError as ex:
+            raise SystemdManagerError(f"Cannot get unit {name}: {ex}") from ex
     def Start(self, name: str, mode: str) -> str:
         """
         DBUS equivalent to systemctl start <name>
@@ -120,7 +119,7 @@ class SystemdManager:
          "ignore-dependencies", "ignore-requirements"
         """
         try:
-            job = self.proxy.StartUnit(service, mode)
+            job = self.proxy.StartUnit(name, mode)
             return job
         except SdBusBaseError as ex:
             raise SystemdManagerError(f"Cannot start {name}: {ex}") from ex
@@ -134,7 +133,7 @@ class SystemdManager:
          "ignore-dependencies", "ignore-requirements"
         """
         try:
-            job =  self.proxy.StopUnit(service, mode)
+            job =  self.proxy.StopUnit(name, mode)
             return job
         except SdBusBaseError as exc:
             raise SystemdManagerError(f"Cannot stop {name}: {ex}") from ex
