@@ -5,9 +5,13 @@ def test_hostname ():
 
     host = HostnameManager()
     static = host.get_static_hostname()
-    host.set_hostname (static + "1")
+    if len(static) < 10:
+        newhostname = static + "1"
+    else:
+        newhostname = "plop"
+    host.set_hostname (newhostname)
     test = host.get_static_hostname ()
-    assert test == static + "1"
+    assert test == newhostname
 
 def test_avahi_unit_name ():
     systemd = SystemdManager ()
@@ -15,7 +19,6 @@ def test_avahi_unit_name ():
     job = systemd.GetUnit ("avahi-daemon.service")
     print ("******** GetUnit *********")
     print (job)
-    print (type(job))
     print ("******** GetUnit *********")
 
 def test_avahi ():
