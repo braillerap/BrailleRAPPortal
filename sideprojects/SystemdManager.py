@@ -101,7 +101,7 @@ class SystemdManager:
                 bus=self.bus,
             )
 
-    def GetUnit (self, name:str):
+    def get_unit (self, name:str):
         """
         DBUS call getunit on systemd interface
         """
@@ -111,7 +111,7 @@ class SystemdManager:
         except SdBusBaseError as ex:
             raise SystemdManagerError(f"Cannot get unit {name}: {ex}") from ex
 
-    def Start(self, name: str, mode: str) -> str:
+    def start(self, name: str, mode: str) -> str:
         """
         DBUS equivalent to systemctl start <name>
 
@@ -125,7 +125,7 @@ class SystemdManager:
         except SdBusBaseError as ex:
             raise SystemdManagerError(f"Cannot start {name}: {ex}") from ex
 
-    def Stop(self, name:str, mode:str) -> str:
+    def stop(self, name:str, mode:str) -> str:
         """
         DBUS equivalent to systemctl stop <name>
 
@@ -139,7 +139,7 @@ class SystemdManager:
         except SdBusBaseError as exc:
             raise SystemdManagerError(f"Cannot stop {name}: {ex}") from ex
 
-    def Restart(self, name:str, mode:str) -> str:
+    def restart(self, name:str, mode:str) -> str:
         """
         DBUS equivalent to systemctl restart <name>
 
@@ -153,7 +153,7 @@ class SystemdManager:
         except SdBusBaseError as ex:
             raise SystemdManagerError(f"Cannot stop {name}: {ex}") from ex
 
-    def Reload(self, name:str, mode:str) -> str:
+    def reload(self, name:str, mode:str) -> str:
         """
         DBUS equivalent to systemctl restart <name>
 

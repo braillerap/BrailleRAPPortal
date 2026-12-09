@@ -28,7 +28,7 @@ def test_avahi ():
 
     systemd = SystemdManager ()
     # reload is not enough to update hostname in avahi so we restart
-    job = systemd.Restart ("avahi-daemon.service", "replace")
+    job = systemd.restart ("avahi-daemon.service", "replace")
     print (job)
 
     ## should ping new hostname to check mdns resolution
