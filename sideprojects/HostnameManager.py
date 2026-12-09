@@ -154,7 +154,7 @@ class HostnameManager:
 
         try:
             self.proxy.SetStaticHostname(hostname, False)
-
+            self.proxy.SetHostname (hostname, False)
         except SdBusBaseError as ex:
             print (ex)
             return False
