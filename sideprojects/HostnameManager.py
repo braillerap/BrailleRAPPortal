@@ -86,10 +86,11 @@ class HostnameDBUSInterface(DbusInterfaceCommon, interface_name=HOSTNAME_IFACE):
     def SetStaticHostname(self, hostname: str,
                           interactive: bool):
         raise NotImplementedError
-    """
-     SetPrettyHostname(in  s hostname,
-                        in  b interactive);
-    """
+
+    @dbus_method('sb')
+    def SetPrettyHostname(self, hostname: str,
+                          interactive: bool):
+        raise NotImplementedError
 
 class HostnameManager:
     """
@@ -157,6 +158,7 @@ class HostnameManager:
         try:
             self.proxy.SetStaticHostname(hostname, False)
             self.proxy.SetHostname (hostname, False)
+
         except SdBusBaseError as ex:
             print (ex)
             return False

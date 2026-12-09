@@ -1,5 +1,5 @@
 from HostnameManager import HostnameManager
-from AvahiManager import SystemdManager
+from SystemdManager import SystemdManager
 
 def test_hostname ():
 
@@ -27,7 +27,8 @@ def test_avahi ():
     host.set_hostname (static + "1")
 
     systemd = SystemdManager ()
-    job = systemd.Reload ("avahi-daemon.service", "replace")
+    # reload is not enough to update hostname in avahi so we restart
+    job = systemd.Restart ("avahi-daemon.service", "replace")
     print (job)
 
     ## should ping new hostname to check mdns resolution

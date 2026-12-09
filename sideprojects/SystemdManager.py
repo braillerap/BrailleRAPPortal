@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Filename: AvahiManager.py
+Filename: SystemdManager.py
 
 Description:
     This module implement the minimum interface to reload
-    avahi system service
+    a systemd service.
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation
@@ -110,6 +110,7 @@ class SystemdManager:
             return job
         except SdBusBaseError as ex:
             raise SystemdManagerError(f"Cannot get unit {name}: {ex}") from ex
+
     def Start(self, name: str, mode: str) -> str:
         """
         DBUS equivalent to systemctl start <name>
@@ -157,7 +158,7 @@ class SystemdManager:
         DBUS equivalent to systemctl restart <name>
 
         No values documented on D-BUS doc :
-         ""
+         "replace" work
         """
         try:
             job = self.proxy.ReloadUnit(name, mode)
