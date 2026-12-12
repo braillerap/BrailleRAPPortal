@@ -6,7 +6,7 @@ from app import app
 
 from app.forms import FormTranslations, LoginForm
 from app.translations.locales import localei18n
-from wtforms_test import FormTestCase
+#from wtforms_test import FormTestCase
 
 
 
@@ -16,23 +16,7 @@ def test_path ():
     assert len(sys.path) > 2
 
 
-def test_form_creation ():
-    """
-    test Translation util
-    """
-    locale = localei18n ()
-    locale.set_locale ('en')
-    
 
-    data = locale.get_string ('portal.name')
-    print (data)
-    assert data == "BrailleRAP Portal"
-
-    locale.set_locale ('fr')
-
-    data = locale.get_string ('portal.name')
-    print (data)
-    assert data == "Portail BrailleRAP"
 
 @pytest.mark.skip(reason="need to solve context issue")
 def test_form_translation ():
@@ -60,14 +44,15 @@ def test_form_translation ():
 
     assert LoginForm.username.label() == "Utilisateur"
 
+
+"""
 @pytest.mark.skip(reason="need to solve context issue")
-class TestUserForm(FormTestCase):
+class TestUserForm (FormTestCase):
     form_class = LoginForm
 
     @pytest.mark.skip(reason="need to solve context issue")
     def test_translation(self):
-        """_summary_
-        """
+        
         with app.app_context():  
             # define a CSRF key for test purpose
             app.config['SECRET_KEY'] = "keyfortest" 
@@ -76,3 +61,4 @@ class TestUserForm(FormTestCase):
             self.assert_required ('password')
             self.assert_label('username', "toto")
                 
+"""

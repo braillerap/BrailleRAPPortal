@@ -1,7 +1,11 @@
-from HostnameManager import HostnameManager
-from SystemdManager import SystemdManager
+import platform
+import time
 
-def test_hostname ():
+if platform.system() == "Linux":
+    from HostnameManager import HostnameManager
+    from SystemdManager import SystemdManager
+
+def t_hostname ():
 
     host = HostnameManager()
     static = host.get_static_hostname()
@@ -13,15 +17,19 @@ def test_hostname ():
     test = host.get_static_hostname ()
     assert test == newhostname
 
-def test_avahi_unit_name ():
+    host.set_hostname (static)
+    test = host.get_static_hostname ()
+    assert test == static
+    
+def t_avahi_unit_name ():
     systemd = SystemdManager ()
 
     job = systemd.GetUnit ("avahi-daemon.service")
     print ("******** GetUnit *********")
     print (job)
-    print ("******** GetUnit *********")
+    print ("**************************")
 
-def test_avahi ():
+def t_avahi ():
     host = HostnameManager()
     static = host.get_static_hostname()
     host.set_hostname (static + "1")
@@ -32,3 +40,14 @@ def test_avahi ():
     print (job)
 
     ## should ping new hostname to check mdns resolution
+    
+    time.sleep(1)
+    host.set_hostname (static)
+    job = systemd.restart ("avahi-daemon.service", "replace")
+
+def test_manager_avahi ():
+    
+    if platform.system() == "Linux":
+        t_avahi ()
+        t_avahi_unit_name ()
+        t_hostname ()

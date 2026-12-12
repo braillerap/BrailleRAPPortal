@@ -226,9 +226,7 @@ def admin_required(view_func):
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("index"))
-    
-    #form = LoginForm()
-    
+     
     form = LoginForm(request.form, meta={'locales': [localei18.get_locale()]})
     
     if form.validate_on_submit():
