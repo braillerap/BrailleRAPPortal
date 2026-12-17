@@ -53,7 +53,8 @@ from flask_login import (
     login_user,
     logout_user,
 )
-from app.forms import LoginForm, RegisterForm, UserCreateForm, UserEditForm, forms_set_localei18
+from app.forms import LoginForm, RegisterForm, UserCreateForm, UserEditForm
+from app.translations.formtools import forms_set_localei18
 from app.utils.ListProcess import ListProcess, SystemInfo
 from app.database.models import db, login_manager, User, AppOption, USER_ROLE, ADMIN_ROLE
 
