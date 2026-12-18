@@ -2,8 +2,8 @@ import platform
 import time
 
 if platform.system() == "Linux":
-    from HostnameManager import HostnameManager
-    from SystemdManager import SystemdManager
+    from app.utils.system.HostnameManager import HostnameManager
+    from app.utils.system.SystemdManager import SystemdManager
 
 def t_hostname ():
 
