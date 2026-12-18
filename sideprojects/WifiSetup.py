@@ -160,11 +160,11 @@ class WifiSetup:
         nmcli = NMCliProxy()
 
         print ("start client connexion to ", client_ssid)
-        res = nmcli.create_client_connection(ifname=client_ifname,
-            id= client_ssid + "-" + client_ifname,
-            ssid= client_ssid,
-            pwd= client_pwd,
-            hidden=client_hidden
+        res = nmcli.create_client_connection(ifname = client_ifname,
+            id = client_ssid + "-" + client_ifname,
+            ssid = client_ssid,
+            pwd = client_pwd,
+            hidden =client_hidden
         )
         return res
 
@@ -216,6 +216,7 @@ if __name__ == '__main__':
         if not 'WIFI_CONFIG' in env:
             print ("WIFI_CONFIG must be defined in .env file")
             return
+            
         setup = WifiSetup ()
 
         setup.clear_wifi_con ()
