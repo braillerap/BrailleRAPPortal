@@ -1,7 +1,9 @@
+import platform
 
-from nmcliproxy import NMCliProxy, NMCliProxyError
+if platform.system() == "Linux":
+    from nmcliproxy import NMCliProxy, NMCliProxyError
 
-def test_guess_channel ():
+def t_guess_channel ():
     nmcli = NMCliProxy ()
 
     wnets = nmcli.dev_wifi_list()
@@ -12,7 +14,7 @@ def test_guess_channel ():
         print (" ".join(net))
     print ("=> best", best)
 
-def test_select_lowest_signal_channel1 ():
+def t_select_lowest_signal_channel1 ():
     nmcli = NMCliProxy ()
 
     neighbour = {1:[0], 6:[85]}
@@ -39,3 +41,8 @@ def test_select_lowest_signal_channel1 ():
     best = nmcli.select_lowest_signal_channel (neighbour)
     print (neighbour, "best:", best)
     assert best == 6
+
+def test_wifi_manager ():
+    if platform.system() == "Linux":
+        t_guess_channel ()
+        t_select_lowest_signal_channel1 ()

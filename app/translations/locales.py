@@ -36,7 +36,6 @@ SPDX-License-Identifier: GPL-3.0
   
 """
 
-import json
 import glob
 import os
 import i18n
