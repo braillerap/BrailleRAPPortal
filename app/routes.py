@@ -1,5 +1,5 @@
 """
-  
+
 \file            routes.py
 \brief           Routes definition for the flask application
 
@@ -32,8 +32,8 @@ This file is part of BrailleRAPPortal software.
 
 SPDX-FileCopyrightText: 2026 Stephane GODIN <stephane@braillerap.org>
 
-SPDX-License-Identifier: GPL-3.0 
-  
+SPDX-License-Identifier: GPL-3.0
+
 """
 
 import os
@@ -57,7 +57,7 @@ from app.forms import LoginForm, RegisterForm, UserCreateForm, UserEditForm
 from app.translations.formtools import forms_set_localei18
 from app.utils.ListProcess import ListProcess, SystemInfo
 from app.database.models import db, login_manager, User, AppOption, USER_ROLE, ADMIN_ROLE
-
+from apps.netmanager import NetworkManager
 
 # main app user option for desktop braillerap
 desktop_app_options = {
@@ -85,7 +85,7 @@ desktop_app_options = {
     "PaperSize":[
         { "name": "A4 (BrailleRAP)", "width": 210, "height": 297 , "lock":True},
         { "name": "A3 (BrailleRAP XL)", "width": 297, "height": 420 , "lock":True}
-        
+
     ],
     "SizeIndex":0,
     "UsableSizeIndex":0,
@@ -121,7 +121,7 @@ access_app_options = {
 }
 
 openstreet_app_options = {
-    
+
     "lang": "en",
     "osmiso639": "fr",
     "focuspolicy":False,
@@ -167,7 +167,10 @@ local_ifx = SerialPrint ()
 # global interface to openstreetmap and processing
 osmbridge = OSMBridge ()
 
-# 
+# global interface to network management (debian linux only)
+netmanager = netmanager.NetworkManager ()
+
+#
 # Init flask app
 #
 
@@ -227,9 +230,9 @@ def admin_required(view_func):
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("index"))
-     
+
     form = LoginForm(request.form, meta={'locales': [localei18.get_locale()]})
-    
+
     if form.validate_on_submit():
         user = User.query.filter_by(username=form.username.data.strip()).first()
         if user is None or not user.check_password(form.password.data):
@@ -241,7 +244,7 @@ def login():
             flash(f"Bienvenue, {user.username} !", "success")
             next_page = request.args.get("next")
             return redirect(next_page or url_for("index"))
-    
+
     return render_template("login.html", form=form, locale=localei18)
 
 @app.route("/logout")
@@ -257,7 +260,7 @@ def register():
         return redirect(url_for("index"))
 
     #form = RegisterForm()
-    
+
     form = RegisterForm(request.form, meta={'locales': [localei18.get_locale()]})
     if form.validate_on_submit():
         if User.query.filter_by(username=form.username.data).first():
@@ -268,7 +271,7 @@ def register():
         is_first_user = User.query.count() == 0
         user = User(
             username=form.username.data.strip(),
-            
+
             role=ADMIN_ROLE if is_first_user else USER_ROLE,
         )
         user.set_password(form.password.data)
@@ -296,11 +299,11 @@ def user_create():
         if User.query.filter_by(username=form.username.data.strip()).first():
             flash("User already exist.", "error")
             return render_template("user_create.html", form=form, locale=localei18)
-        
+
 
         user = User(
             username=form.username.data.strip(),
-    
+
             role=form.role.data,
         )
         user.set_password(form.password.data)
@@ -316,14 +319,14 @@ def user_create():
 @login_required
 @admin_required
 def user_edit(user_id):
-    
+
     user = db.session.get(User, user_id)
     print ("user edit", user)
     if user is None:
         abort(404)
 
     form = UserEditForm(obj=user, meta={'locales': [localei18.get_locale()]})
-    
+
     if form.validate_on_submit():
         duplicate_username = User.query.filter(
             User.username == form.username.data, User.id != user.id
@@ -331,7 +334,7 @@ def user_edit(user_id):
         if duplicate_username:
             flash("User already exist.", "error")
             return render_template("user_form.html", form=form, user=user, locale=localei18)
-        
+
 
         user.username = form.username.data.strip()
         user.role = form.role.data
@@ -371,13 +374,13 @@ def profile():
         duplicate_username = User.query.filter(
             User.username == form.username.data, User.id != current_user.id
         ).first()
-        
+
         if duplicate_username:
             flash("User already exist.", "error")
             return render_template("user_form.html", form=form, user=current_user, is_self=True, locale=localei18)
-        
+
         current_user.username = form.username.data.strip()
-        
+
         if form.new_password.data:
             current_user.set_password(form.new_password.data)
         db.session.commit()
@@ -419,16 +422,16 @@ def api_gettransportdata ():
         print("request.json type", type(request.json))
         aparam = request.json
         print (aparam)
-        
-        ret = osmbridge.GetTransportData (aparam['linelist'], aparam['drawstation'], 
+
+        ret = osmbridge.GetTransportData (aparam['linelist'], aparam['drawstation'],
                                            aparam['linestrategy'], aparam['polygon'])
-        
+
         response = app.response_class(
                                 response=ret,
                                 status=200,
                                 mimetype='application/json'
                             )
-                    
+
         return response
     return "error"
 
@@ -440,16 +443,16 @@ def api_gettransportdatasvg ():
         print("request.json type", type(request.json))
         aparam = request.json
         print (aparam)
-        
-        ret = osmbridge.GetTransportDataSvg (aparam['linelist'], aparam['drawstation'], 
+
+        ret = osmbridge.GetTransportDataSvg (aparam['linelist'], aparam['drawstation'],
                                            aparam['linestrategy'], aparam['polygon'])
-        
+
         response = app.response_class(
                                 response=json.dumps(ret),
                                 status=200,
                                 mimetype='application/json'
                             )
-                    
+
         return response
     return "error"
 
@@ -461,15 +464,15 @@ def api_readtransportdata ():
         print("request.json type", type(request.json))
         aparam = request.json
         print (aparam)
-        ret = osmbridge.ReadTransportData (aparam['cityName'], aparam['transportType'], 
+        ret = osmbridge.ReadTransportData (aparam['cityName'], aparam['transportType'],
                                            aparam['iso639_city_code'], aparam['placeid'])
-        
+
         response = app.response_class(
                                 response=json.dumps(ret),
                                 status=200,
                                 mimetype='application/json'
                             )
-                    
+
         return response
     return "error"
 
@@ -482,16 +485,16 @@ def api_gettransportline ():
                             status=200,
                             mimetype='application/json'
                         )
-                
+
     return response
-    
+
 
 @app.route('/local/readstreetmapdata', methods=['GET', 'POST'])
 @login_required
 def api_readstreetmapdata ():
     if request.method == "POST":
         aparam = request.json
-                
+
         svg = osmbridge.ReadStreetMapData (aparam['latitude'], aparam['longitude'], aparam['radius'], aparam['building'],
                 aparam['footpath'], aparam['polygon'], aparam['includeWater'], aparam['clipping'])
 
@@ -550,7 +553,7 @@ def gcode_set_parameters():
                         status=200,
                         mimetype='application/json'
                     )
-            
+
         return response
 
 @app.route('/local/gcode_print', methods=['GET', 'POST'])
@@ -571,9 +574,9 @@ def gcode_print ():
                 status=200,
                 mimetype='application/json'
             )
-    
 
-    return response        
+
+    return response
 
 
 @app.route('/local/gcode_cancelprint', methods=['GET', 'POST'])
@@ -587,13 +590,13 @@ def gcode_cancelprint ():
         print (gcode)
         local_ifx.CancelPrint ()
         status = {"error":0}
-        
+
     response = app.response_class(
                 response=json.dumps(status),
                 status=200,
                 mimetype='application/json'
             )
-    return response        
+    return response
 
 @app.route('/local/gcode_get_serial')
 @login_required
@@ -602,7 +605,7 @@ def gcode_get_serial ():
     try:
         ports = serial.tools.list_ports.comports()
         for port in ports:
-           
+
             data.append(
                 {
                     "device": port.device,
@@ -630,14 +633,14 @@ def gcode_get_serial ():
         )
 
     # dump data in json format for frontend
-    
+
     response = app.response_class(
             response=json.dumps(data),
             status=200,
             mimetype='application/json'
         )
     return response
-    
+
 
 @app.route('/desktopbrap/local/get_parameters')
 @login_required
@@ -654,7 +657,7 @@ def desktop_get_parameters():
     except Exception as e:
         print(e)
 
-    print ("backend get parameters: ", json.dumps(desktop_app_options)) 
+    print ("backend get parameters: ", json.dumps(desktop_app_options))
 
     response = app.response_class(
         response=json.dumps(desktop_app_options),
@@ -678,7 +681,7 @@ def access_get_parameters():
     except Exception as e:
         print(e)
 
-    print ("backend get parameters: ", json.dumps(access_app_options)) 
+    print ("backend get parameters: ", json.dumps(access_app_options))
 
     response = app.response_class(
         response=json.dumps(access_app_options),
@@ -702,7 +705,7 @@ def openstreet_get_parameters():
     except Exception as e:
         print(e)
 
-    print ("backend get parameters: ", json.dumps(openstreet_app_options)) 
+    print ("backend get parameters: ", json.dumps(openstreet_app_options))
 
     response = app.response_class(
         response=json.dumps(openstreet_app_options),
@@ -742,7 +745,7 @@ def desktop_get_options():
 @login_required
 def app_serve(path=""):
     print ("path=", path, "request ", request.path, "try folder ", app.static_folder + request.path)
-    
+
     if path != "" and os.path.exists(app.static_folder + request.path):
         print ("file exist, serving ", app.static_folder + request.path)
         return send_from_directory(app.static_folder + request.path, "")
@@ -777,7 +780,7 @@ def open_redirect_to_root():
 def desktop_redirect_to_root():
     return redirect("/desktopbrap/index.html")
 
-    
+
 @app.route('/')
 @app.route('/index')
 @login_required
@@ -792,7 +795,9 @@ def process ():
 @app.route("/netmanager")
 @login_required
 def netmanager ():
-    networkinfo = {}
+    networkinfo = {
+        "enable":netmanager.is_enabled()
+        }
     
     return render_template ('network.html', locale=localei18, netinfo=networkinfo)
 

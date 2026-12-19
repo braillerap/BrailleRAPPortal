@@ -8,3 +8,5 @@ sys.path.insert(0, here)
 
 app = os.path.abspath('../app/utils/system')
 sys.path.insert (0, app)
+
+print ("net_test configuration done")

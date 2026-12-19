@@ -1,0 +1,77 @@
+"""
+
+\file            netmanager.py
+\brief           Network management for embedded BrailleRAP sharing device
+
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software,
+and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS LICENSED UNDER
+                GNU GENERAL PUBLIC LICENSE
+                    Version 3, 29 June 2007
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+This file is part of BrailleRAPPortal software.
+
+SPDX-FileCopyrightText: 2026 Stephane GODIN <stephane@braillerap.org>
+
+SPDX-License-Identifier: GPL-3.0
+
+"""
+
+from dotenv import dotenv_values
+
+
+netenabled = False
+if dotenv_values['NETWORK_ENABLE'] == 'true' or dotenv_values['NETWORK_ENABLE'] == True :
+    from HostnameManager import HostnameManager
+    from SystemdManager import SystemdManager
+    from nmcliproxy import NMCliProxy, NMCliProxyError
+    from iwproxy import IWProxy, IWProxyError
+    netenabled = True
+
+class NetworkManager:
+    def __init__ (self):
+        print (dotenv_values(".env"))
+        self.enable = netenabled
+        if self.enable :
+            self.hostmanager = HostnameManager()
+            self.nmcli = NMCliProxy ()
+            self.iw = IWProxy ()
+            self.systemd = SystemdManager()
+
+
+    def is_enabled (self) -> bool:
+        return self.enable
+
+    def set_enable (self, enable: bool):
+        self.enable = enable
+
+    def get_hostname (self) -> str:
+        if self.enable:
+            host = self.hostmanager.get_hostname ()
+            return host
+        return "???"
+
+    def set_hostname (self, hostname:str) -> bool:
+        if self.enable:
+            ret = self.hostmanager.set_hostname (hostname)
+            return ret
+        return False
