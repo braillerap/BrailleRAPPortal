@@ -795,6 +795,7 @@ def page_process ():
 
 @app.route("/netmanager", methods=["GET", "POST"])
 @login_required
+@admin_required
 def page_netmanager ():
     print (netmanager, type(netmanager))
     networkinfo = {
