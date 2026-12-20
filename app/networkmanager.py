@@ -40,11 +40,15 @@ from dotenv import dotenv_values
 
 
 netenabled = False
-if dotenv_values['NETWORK_ENABLE'] == 'true' or dotenv_values['NETWORK_ENABLE'] == True :
-    from HostnameManager import HostnameManager
-    from SystemdManager import SystemdManager
-    from nmcliproxy import NMCliProxy, NMCliProxyError
-    from iwproxy import IWProxy, IWProxyError
+print (dotenv_values(".env"))
+print ("dotenv_values('.env')['NETWORK_ENABLE']", dotenv_values(".env")['NETWORK_ENABLE'])
+
+if dotenv_values(".env")['NETWORK_ENABLE'] == 'True' or dotenv_values(".env")['NETWORK_ENABLE'] == True :
+    print ("======> Network enabled ")
+    from app.utils.system.HostnameManager import HostnameManager
+    from app.utils.system.SystemdManager import SystemdManager
+    from app.utils.system.nmcliproxy import NMCliProxy, NMCliProxyError
+    from app.utils.system.iwproxy import IWProxy, IWProxyError
     netenabled = True
 
 class NetworkManager:
@@ -52,6 +56,7 @@ class NetworkManager:
         print (dotenv_values(".env"))
         self.enable = netenabled
         if self.enable :
+            print ("======> Network configuration ")
             self.hostmanager = HostnameManager()
             self.nmcli = NMCliProxy ()
             self.iw = IWProxy ()
@@ -74,4 +79,15 @@ class NetworkManager:
         if self.enable:
             ret = self.hostmanager.set_hostname (hostname)
             return ret
+        return False
+
+    def restart_avahi (self) ->  bool:
+        if self.enable:
+            try:
+                self.systemd.restart ("avahi-daemon.service", "replace")
+            except Exception as ex:
+                print (ex)
+                return False
+            return True
+
         return False

@@ -54,10 +54,11 @@ from flask_login import (
     logout_user,
 )
 from app.forms import LoginForm, RegisterForm, UserCreateForm, UserEditForm
+from app.form_network import NetworkForm
 from app.translations.formtools import forms_set_localei18
 from app.utils.ListProcess import ListProcess, SystemInfo
 from app.database.models import db, login_manager, User, AppOption, USER_ROLE, ADMIN_ROLE
-from apps.netmanager import NetworkManager
+from app.networkmanager import NetworkManager
 
 # main app user option for desktop braillerap
 desktop_app_options = {
@@ -168,8 +169,8 @@ local_ifx = SerialPrint ()
 osmbridge = OSMBridge ()
 
 # global interface to network management (debian linux only)
-netmanager = netmanager.NetworkManager ()
-
+netmanager = NetworkManager ()
+print (netmanager.is_enabled())
 #
 # Init flask app
 #
@@ -179,7 +180,7 @@ app.config['SECRET_KEY'] = dotenv_values(".env")["SECRET_KEY"]
 
 db.init_app(app)
 login_manager.init_app(app)
-login_manager.login_view = "login"
+login_manager.login_view = "page_login"
 login_manager.login_message = localei18.get_string("app.mustlogin")
 
 #
@@ -227,9 +228,9 @@ def admin_required(view_func):
 # Web app endpoint for /login. Display a login page where user can enter login and password.
 #
 @app.route("/login", methods=["GET", "POST"])
-def login():
+def page_login():
     if current_user.is_authenticated:
-        return redirect(url_for("index"))
+        return redirect(url_for("page_index"))
 
     form = LoginForm(request.form, meta={'locales': [localei18.get_locale()]})
 
@@ -243,21 +244,21 @@ def login():
             login_user(user)
             flash(f"Bienvenue, {user.username} !", "success")
             next_page = request.args.get("next")
-            return redirect(next_page or url_for("index"))
+            return redirect(next_page or url_for("page_index"))
 
     return render_template("login.html", form=form, locale=localei18)
 
 @app.route("/logout")
 @login_required
-def logout():
+def page_logout():
     logout_user()
     flash("You have been logged out.", "success")
-    return redirect(url_for("login"))
+    return redirect(url_for("page_login"))
 
 @app.route("/register", methods=["GET", "POST"])
-def register():
+def page_register():
     if current_user.is_authenticated:
-        return redirect(url_for("index"))
+        return redirect(url_for("page_index"))
 
     #form = RegisterForm()
 
@@ -279,7 +280,7 @@ def register():
         db.session.commit()
 
         flash("Compte créé avec succès. Vous pouvez vous connecter.", "success")
-        return redirect(url_for("login"))
+        return redirect(url_for("page_login"))
 
     return render_template("register.html", form=form, locale=localei18)
 
@@ -385,7 +386,7 @@ def profile():
             current_user.set_password(form.new_password.data)
         db.session.commit()
         flash("User profile updated.", "success")
-        return redirect(url_for("profile"))
+        return redirect(url_for("page_profile"))
 
     return render_template("user_form.html", form=form, user=current_user, is_self=True, locale=localei18)
 
@@ -784,22 +785,40 @@ def desktop_redirect_to_root():
 @app.route('/')
 @app.route('/index')
 @login_required
-def index():
+def page_index():
     return render_template ('index.html', locale=localei18)
 
 @app.route("/sysinfo")
 @login_required
-def process ():
+def page_process ():
     return render_template ('process.html', locale=localei18, plist=ListProcess(), sysinfo=SystemInfo())
 
-@app.route("/netmanager")
+@app.route("/netmanager", methods=["GET", "POST"])
 @login_required
-def netmanager ():
+def page_netmanager ():
+    print (netmanager, type(netmanager))
     networkinfo = {
-        "enable":netmanager.is_enabled()
+        "enable": netmanager.is_enabled()
         }
-    
-    return render_template ('network.html', locale=localei18, netinfo=networkinfo)
+
+    form = NetworkForm(request.form, meta={'locales': [localei18.get_locale()]})
+
+    if form.validate_on_submit():
+        restart_systemd = False
+        if netmanager.get_hostname() != form.hostname.data.strip():
+            netmanager.set_hostname (form.hostname.data.strip())
+            restart_systemd = True
+
+        if restart_systemd:
+            netmanager.restart_avahi ()
+
+        return redirect(url_for('page_index'))
+
+    form.hostname.data = netmanager.get_hostname()
+    form.wificlient.data = True
+    form.wifiap.data = True
+    return render_template ('network.html', form=form, locale=localei18, netinfo=networkinfo)
+
 
 @app.errorhandler(403)
 def forbidden(_e):

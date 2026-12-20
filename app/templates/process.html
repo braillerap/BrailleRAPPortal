@@ -5,17 +5,17 @@
 <div class="flex flex-col w-full h-full items-center">
   <h1 class="text-2xl mb-4">{{locale.get_string('sysinfo.title')}}</h1>
   <div class="flex flex-col items-center min-w-full">
-    
+
     <div class="flex flex-row gap-2 mt-4 lg:mt-8">
-    
-    <a class="btn btn-blue" href="{{ url_for('index') }}">{{locale.get_string("app.home")}}</a>
+
+    <a class="btn btn-blue" href="{{ url_for('page_index') }}">{{locale.get_string("app.home")}}</a>
     </div>
   </div>
   <div class="h-8 lg:h-16"></div>
   {% if sysinfo %}
-  
+
   <div class="flex flex-col lg:text-2xl">
-  
+
   <div class="flex flex-row gap-4">
   <p class="text-txtbtnactive">CPU %</p>
   <p> {{sysinfo['cpupercent']}}</p>
@@ -26,7 +26,7 @@
   <p>
     1mn = {{sysinfo['loadavg'][0]}} {{", "}}
     5mn =  {{sysinfo['loadavg'][1]}} {{", "}}
-    15mn = {{sysinfo['loadavg'][2]}} 
+    15mn = {{sysinfo['loadavg'][2]}}
   </p>
   </div>
 
@@ -34,14 +34,14 @@
   <p class="text-txtbtnactive">Virt Memory used</p>
   <p>
     {{sysinfo['virtmem']['percent']}} {{"%"}}
-    
+
   </p>
   </div>
 
 
 
   </div>
-  
+
   {% endif %}
   <div class="h-8 lg:h-16"></div>
   {% if plist %}
@@ -49,7 +49,7 @@
     <thead class="bg-btnlightbackgnd">
     <tr class="px-2">
       <th>Process</th>
-      <th>PID</th>    
+      <th>PID</th>
       <th>CPU</th>
     </tr>
     </thead>

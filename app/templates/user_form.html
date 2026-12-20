@@ -1,13 +1,13 @@
-{% extends "base.html" %} 
+{% extends "base.html" %}
 
 {% block content %}
 <div class="flex flex-col bg-backgnd items-center w-full h-full">
   <h1>{{ locale.get_string('userform.selfuser') if is_self else locale.get_string('userform.updateuser') + " :" + user.username }}</h1>
   <p class="">
-    {% if is_self %} 
-      {{locale.get_string("profile.update.yours")}} 
-    {% else %} 
-      {{locale.get_string("profile.update.user")}} 
+    {% if is_self %}
+      {{locale.get_string("profile.update.yours")}}
+    {% else %}
+      {{locale.get_string("profile.update.user")}}
     {% endif %}
   </p>
   <div class="h-4 md:h-8 lg:h-16"></div>
@@ -15,30 +15,31 @@
       {{ form.hidden_tag() }}
       <div class="grid grid-cols-1 gap-1 md:gap-4 md:grid-cols-2">
         {{ form.username.label(class_="labelelm") }} {{
-        form.username(class_="textedit") }} {% if form.username.errors %}
+        form.username(class_="textedit") }}
+        {% if form.username.errors %}
         <ul class="alert alert-danger col-span-full">
           {% for e in form.username.errors %}
           <li>{{ e }}</li>
           {% endfor %}
         </ul>
         {% endif %}
-      
+
 
       {% if not is_self %}
-      
-        {{ form.role.label(class_="labelelm") }} 
-        {{ form.role(class="select") }}
-      
-      
-        {{ form.is_active_account.label(class_="labelelm") }}
-        {{ form.is_active_account(class_="h-1/2 v-center px-2 mx-4 bg-red-500") }}
 
-      
+        {{ form.role.label(class_="labelelm") }}
+        {{ form.role(class="select") }}
+
+
+        {{ form.is_active_account.label(class_="labelelm") }}
+        {{ form.is_active_account(class_="h-1/2 v-center px-2 mx-4") }}
+
+
       {% endif %}
 
-      
+
         {{ form.new_password.label (class_="labelelm w-2/3") }}
-        {{ form.new_password(class_="textedit") }} 
+        {{ form.new_password(class_="textedit") }}
         {% if form.new_password.errors %}
         <ul class="alert alert-danger col-span-full">
           {% for e in form.new_password.errors %}
@@ -49,16 +50,16 @@
         </div>
         <div class="flex flex-col md:flex-row mx-auto items-center w-80">
         {{ form.submit(class_="btn btn-blue") }}
-        
+
         <a class="btn btn-blue"
-          href="{{ url_for('users_list') if not is_self else url_for('index') }}">
+          href="{{ url_for('users_list') if not is_self else url_for('page_index') }}">
           {{locale.get_string("form.cancel")}}
           </a>
-        </div>  
+        </div>
       </div>
 
-      
+
     </form>
-  
+
 </div>
 {% endblock %}

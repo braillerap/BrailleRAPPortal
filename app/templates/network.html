@@ -4,6 +4,38 @@
 {% block content %}
 <div class="flex flex-col w-full h-full items-center">
   <h1 class="text-2xl mb-4">Network</h1>
-  
+  <div class="h-4 md:h-8 lg:h-16"></div>
+  <form method="post" novalidate>
+  {{ form.hidden_tag() }}
+
+  {% if form.hostname.errors %}
+  <ul class="alert alert-danger col-span-full">
+    {% for e in form.hostname.errors %}
+    <li>{{ e }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {{ form.hostname.label(class_="labelelm") }}
+  {{ form.hostname(class_="textedit") }}
+
+  {{ form.wificlient.label(class_="labelelm") }}
+  {{ form.wificlient(class_="h-1/2 v-center px-2 mx-4") }}
+
+  {{ form.wifiap.label(class_="labelelm") }}
+  {{ form.wifiap(class_="h-1/2 v-center px-2 mx-4") }}
+
+  <div class="flex flex-col md:flex-row mx-auto items-center w-80">
+  {{ form.submit(class_="btn btn-blue") }}
+
+  <a class="btn btn-blue"
+    href="{{ url_for('users_list') if not is_self else url_for('page_index') }}">
+    {{locale.get_string("form.cancel")}}
+    </a>
+  </div>
+
+  </form>
+  </div>
+
 </div>
 {% endblock %}

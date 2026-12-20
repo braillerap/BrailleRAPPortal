@@ -15,15 +15,15 @@
       {% if form.username.errors %}
       <ul class="alert alert-danger col-span-full">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>
       {% endif %}
-      
-    
+
+
       {{ form.password.label(class_="labelelm") }}
       {{ form.password(class_="textedit") }}
       {% if form.password.errors %}
       <ul class="alert alert-danger col-span-full">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>
       {% endif %}
-      
-      
+
+
     </div>
     <div class="w-full">
     {{ form.submit(class_="btn btn-blue mx-auto w-full") }}
@@ -31,7 +31,7 @@
   </form>
 
   <p >
-    {{locale.get_string('login.notregistered')}} <a class="txtlink" href="{{ url_for('register') }}">{{locale.get_string('login.registeruser')}}</a>
+    {{locale.get_string('login.notregistered')}} <a class="txtlink" href="{{ url_for('page_register') }}">{{locale.get_string('login.registeruser')}}</a>
   </p>
 </div>
 {% endblock %}
