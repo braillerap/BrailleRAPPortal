@@ -5,7 +5,7 @@
 <div class="flex flex-col w-full h-full items-center">
   <h1 class="text-2xl mb-4">Network</h1>
   <div class="h-4 md:h-8 lg:h-16"></div>
-  <form method="post" novalidate>
+  <form method="post" novalidate class="bg-red-500">
   {{ form.hidden_tag() }}
 
   {% if form.hostname.errors %}
@@ -19,11 +19,25 @@
   {{ form.hostname.label(class_="labelelm") }}
   {{ form.hostname(class_="textedit") }}
 
-  {{ form.wificlient.label(class_="labelelm") }}
-  {{ form.wificlient(class_="h-1/2 v-center px-2 mx-4") }}
+  {{ form.wifi_client.label(class_="labelelm") }}
+  {{ form.wifi_client(class_="h-1/2 v-center px-2 mx-4") }}
 
-  {{ form.wifiap.label(class_="labelelm") }}
-  {{ form.wifiap(class_="h-1/2 v-center px-2 mx-4") }}
+
+  {{ form.wifi_ssid.label(class_="labelelm") }}
+  {{ form.wifi_ssid(class_="textedit") }}
+
+  {{ form.wifi_pwd.label(class_="labelelm") }}
+  {{ form.wifi_pwd(class_="textedit") }}
+
+  {{ form.wifi_ap.label(class_="labelelm") }}
+  {{ form.wifi_ap(class_="h-1/2 v-center px-2 mx-4") }}
+
+  {{ form.wifi_apname.label(class_="labelelm") }}
+  {{ form.wifi_apname(class_="textedit") }}
+
+  {{ form.wifi_appwd.label(class_="labelelm") }}
+  {{ form.wifi_appwd(class_="textedit") }}
+
 
   <div class="flex flex-col md:flex-row mx-auto items-center w-80">
   {{ form.submit(class_="btn btn-blue") }}

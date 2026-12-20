@@ -815,8 +815,13 @@ def page_netmanager ():
         return redirect(url_for('page_index'))
 
     form.hostname.data = netmanager.get_hostname()
-    form.wificlient.data = True
-    form.wifiap.data = True
+    form.wifi_client.data = True
+    form.wifi_ssid.data = "xxxxxxxx"
+    form.wifi_pwd.data = "0123456789"
+
+    form.wifi_apname.data = "braillerap"
+    form.wifi_appwd.data = "0123456789"
+    form.wifi_ap.data = True
     return render_template ('network.html', form=form, locale=localei18, netinfo=networkinfo)
 
 

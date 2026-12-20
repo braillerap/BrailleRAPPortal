@@ -50,7 +50,13 @@ class NetworkForm(FlaskForm):
 
     """
     hostname = StringField(_tr("form.hostname"), validators=[DataRequired()])
-    wificlient = BooleanField(_tr("form.wificlient.enable"))
-    wifiap = BooleanField(_tr("form.wifiap.enable"))
+    wifi_client = BooleanField(_tr("form.wificlient.enable"))
+
+    wifi_ssid = StringField(_tr("form.wifissid"), validators=[DataRequired()])
+    wifi_pwd = PasswordField(_tr("form.wifipwd"), validators=[DataRequired()])
+
+    wifi_ap = BooleanField(_tr("form.wifiap.enable"))
+    wifi_apname = StringField(_tr("form.wifiap.name"), validators=[DataRequired()])
+    wifi_appwd = PasswordField(_tr("form.wifiap.pwd"), validators=[DataRequired()])
 
     submit = SubmitField(_tr("app.btn.save"))
