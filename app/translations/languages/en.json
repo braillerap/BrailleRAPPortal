@@ -17,11 +17,11 @@
     "button.logout": "Logout",
     "button.admin" : "Admin",
     "button.profile" : "Profile",
- 
+
     "listusers.title" : "List all users",
     "listusers.description" : "Users in  database",
     "listusers.nousers" : "No users registered",
-    "listusers.user" : "User", 
+    "listusers.user" : "User",
     "listusers.role" : "Role",
     "listusers.status" : "Status",
     "listusers.date" : "Date",
@@ -48,6 +48,14 @@
     "form.userexist" :  "This user name already exist.",
     "form.min.length8" : "Min 8 characters",
     "form.cancel" : "Cancel",
+
+    "form.hostname" : "Hostname",
+    "form.wificlient.enable" : "Enable Wifi client",
+    "form.wifissid" : "Client SSID",
+    "form.wifipwd" : "Client Wifi password",
+    "form.wifiap.enable" : "Enable Wifi Access Point",
+    "form.wifiap.name" : "Acces Point name",
+    "form.wifiap.pwd" : "Access Point password",
 
     "profile.update.yours" : "Update your profile.",
     "profile.update.user" : "Update user informations.",

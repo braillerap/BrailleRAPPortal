@@ -1,7 +1,7 @@
 {
     "portal.name":"Portail BrailleRAP",
     "sysinfo.title":"Informations système",
-    
+
     "app.btn.delete" : "Supprimer",
     "app.btn.edit" : "Modifier",
     "app.btn.save" : "Enregistrer",
@@ -14,7 +14,7 @@
 
     "app.user.enabled" : "actif",
     "app.user.disabled" : "désactivé",
-    
+
 
     "button.logout": "Déconnexion",
     "button.admin" : "Administration utilisateurs",
@@ -23,7 +23,7 @@
     "listusers.title" : "Liste des utilisateurs",
     "listusers.description" : "Utilisateurs dans la base de données",
     "listusers.nousers" : "Aucun utilisateur enregistré",
-    "listusers.user" : "Utilisateur", 
+    "listusers.user" : "Utilisateur",
     "listusers.role" : "Rôle",
     "listusers.status" : "Status",
     "listusers.date" : "Date",
@@ -34,7 +34,7 @@
      "login.description" : "Veuillez vous connecter pour continuer",
      "login.notregistered" : "Pas encore de compte ?",
      "login.registeruser" : "Créer un nouvel utilisateur",
-     
+
     "create.user.title" : "Création d'un utilisateur",
     "create.user.description" : "Création d'un nouvel utilisateur",
     "create.user.register" : "Enregistrer l'utilisateur",
@@ -51,6 +51,14 @@
      "form.userexist" :  "Ce nom d'utilisateur est déjà pris.",
      "form.min.length8" : "Minimum 8 caractères",
      "form.cancel" : "Annuler",
+
+     "form.hostname" : "Nom d'hôte",
+     "form.wificlient.enable" : "Activer Wifi client",
+     "form.wifissid" : "Client SSID",
+     "form.wifipwd" : "Mot de passe Client Wifi",
+     "form.wifiap.enable" : "Activer Point d'acces Wifi",
+     "form.wifiap.name" : "Nom du Point d'accès Wifi",
+     "form.wifiap.pwd" : "Mot de passe du Point d'accès",
 
     "profile.update.yours" : "Modifier votre compte utilisateur.",
     "profile.update.user" : "Modifier le compte d'un utilisateur.",

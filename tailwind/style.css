@@ -175,7 +175,7 @@
 }
 
 .labelelm {
-  @apply md:font-bold py-2 px-4 mx-1 my-1
+  @apply md:font-bold py-2 px-4 mx-1 my-1 
 }
 
 .labellimit {
@@ -338,7 +338,7 @@ a {
   flex-direction: column;
   height: 100%;
   background-color:  rgb(177, 167, 167);
-  
+
   margin: 0;
   */
 }
@@ -379,7 +379,7 @@ a {
   /*
   display: flex;
   flex-direction: column;
-  width:80%; 
+  width:80%;
   margin-top: 1em;
   */
 }
@@ -394,7 +394,7 @@ a {
   /*
   display: flex;
   flex-direction: row;
-  width:100%; 
+  width:100%;
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
   */
