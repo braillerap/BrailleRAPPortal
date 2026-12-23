@@ -58,6 +58,7 @@ class HostnameManagerError(Exception):
     """
         HostnameManager exception
     """
+    
 class HostnameDBUSInterface(DbusInterfaceCommon, interface_name=HOSTNAME_IFACE):
     """
     SDBUS Interface definition for hostname access
@@ -127,16 +128,16 @@ class HostnameManager:
         try:
             return self.proxy.Hostname
         except SdBusBaseError as ex:
-            raise HostnameError(f"Cannot read Hostname: {ex}") from ex
+            raise HostnameManagerError(f"Cannot read Hostname: {ex}") from ex
 
     def get_static_hostname(self) -> str:
         """
-        The methode read hostname as in /etc/hosts (via d-bus ?)
+        The method read hostname as in /etc/hosts (via d-bus ?)
         """
         try:
             return self.proxy.StaticHostname
         except SdBusBaseError as ex:
-            raise HostnameError(f"Cannot read Hostname: {ex}") from ex
+            raise HostnameManagerError(f"Cannot read Hostname: {ex}") from ex
 
     def get_pretty_hostname(self) -> str:
         """
@@ -145,7 +146,7 @@ class HostnameManager:
         try:
             return self.proxy.PrettyHostname
         except SdBusBaseError as ex:
-            raise HostnameError(f"Cannot read Hostname: {ex}") from ex
+            raise HostnameManagerError(f"Cannot read Hostname: {ex}") from ex
 
     def set_hostname(self, hostname: str, ) -> bool:
         """
@@ -159,7 +160,7 @@ class HostnameManager:
             self.proxy.SetStaticHostname(hostname, False)
             self.proxy.SetHostname (hostname, False)
 
-        except SdBusBaseError as ex:
+        except HostnameManagerError as ex:
             print (ex)
             return False
         except Exception as ex:

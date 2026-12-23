@@ -57,6 +57,7 @@ from app.forms import LoginForm, RegisterForm, UserCreateForm, UserEditForm
 from app.form_network import NetworkForm
 from app.translations.formtools import forms_set_localei18
 from app.utils.ListProcess import ListProcess, SystemInfo
+from app.utils.options.appconfig import AppConfig
 from app.database.models import db, login_manager, User, AppOption, USER_ROLE, ADMIN_ROLE
 from app.networkmanager import NetworkManager
 
@@ -151,6 +152,11 @@ localei18 = localei18n ()
 localei18.set_locale ('en') # TODO: temporary set local waiting for app config
 
 forms_set_localei18(localei18)
+
+#load app options
+appconfig = AppConfig ()
+appconfig.save ()
+appconfig.load ()
 
 ##########################################################
 # test CAIRO availability
@@ -440,10 +446,7 @@ def api_gettransportdata ():
 @login_required
 def api_gettransportdatasvg ():
     if request.method == "POST":
-        print(request.json)
-        print("request.json type", type(request.json))
         aparam = request.json
-        print (aparam)
 
         ret = osmbridge.GetTransportDataSvg (aparam['linelist'], aparam['drawstation'],
                                            aparam['linestrategy'], aparam['polygon'])
@@ -810,19 +813,50 @@ def page_netmanager ():
             netmanager.set_hostname (form.hostname.data.strip())
             restart_systemd = True
 
+
+        appconfig.set_option ('WIFI_CLIENT', form.wifi_client.data)
+        appconfig.set_option ('WIFI_CLIENT_SSID', form.wifi_ssid.data.strip())
+        if len (form.wifi_pwd.data.strip()):
+            appconfig.set_option ('WIFI_CLIENT_PASSWORD', form.wifi_pwd.data.strip())
+
+        appconfig.set_option ('WIFI_AP', form.wifi_ap.data)
+        appconfig.set_option ('WIFI_AP_SSID', form.wifi_apname.data.strip())
+
+        if len(form.wifi_appwd.data.strip()) > 0:
+            appconfig.set_option ('WIFI_AP_PASSWORD', form.wifi_appwd.data.strip())
+
+        if appconfig.is_needsave ():
+            appconfig.save ()
+
+            # apply network setting
+            netmanager.apply_wifi_setting (
+            appconfig.get_option ('WIFI_CLIENT'),
+                "wlan0",
+                appconfig.get_option ('WIFI_CLIENT_SSID'),
+                appconfig.get_option ('WIFI_CLIENT_PASSWORD'),
+                appconfig.get_option ('WIFI_CLIENT_HIDDEN'),
+                appconfig.get_option ('WIFI_AP'),
+                appconfig.get_option ('WIFI_AP_SSID'),
+                appconfig.get_option ('WIFI_AP_PASSWORD'),
+                "10.42.0.1/24"
+                )
+
         if restart_systemd:
             netmanager.restart_avahi ()
 
         return redirect(url_for('page_index'))
+    elif request.method == 'POST':
+        print (form)
 
     form.hostname.data = netmanager.get_hostname()
-    form.wifi_client.data = True
-    form.wifi_ssid.data = "xxxxxxxx"
-    form.wifi_pwd.data = "0123456789"
+    form.wifi_client.data = appconfig.get_option('WIFI_CLIENT')
+    form.wifi_ssid.data = appconfig.get_option('WIFI_CLIENT_SSID')
+    form.wifi_pwd.data = appconfig.get_option('WIFI_CLIENT_PASSWORD')
 
-    form.wifi_apname.data = "braillerap"
-    form.wifi_appwd.data = "0123456789"
-    form.wifi_ap.data = True
+    form.wifi_ap.data = appconfig.get_option('WIFI_AP')
+    form.wifi_apname.data = appconfig.get_option('WIFI_AP_SSID')
+    form.wifi_appwd.data = appconfig.get_option('WIFI_AP_PASSWORD')
+
     return render_template ('network.html', form=form, locale=localei18, netinfo=networkinfo)
 
 

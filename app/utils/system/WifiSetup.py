@@ -35,9 +35,10 @@ SPDX-FileCopyrightText: 2025-2026 Stephane GODIN <stephane@braillerap.org>
 SPDX-License-Identifier: GPL-3.0
 """
 
-from iwproxy import IWProxy, IWProxyError
-from nmcliproxy import NMCliProxy, NMCliProxyError
+from app.utils.system.iwproxy import IWProxy, IWProxyError
+from app.utils.system.nmcliproxy import NMCliProxy, NMCliProxyError
 from dotenv import dotenv_values
+import time
 
 ACCESS_POINT_NETIF = "ap0"
 
@@ -200,7 +201,7 @@ class WifiSetup:
 
 if __name__ == '__main__':
     from dotenv import dotenv_values
-    import time
+    
 
     def main ():
 

@@ -6,49 +6,95 @@
   <h1 class="text-2xl mb-4">Network</h1>
   <div class="h-4 md:h-8 lg:h-16"></div>
   <form method="post" novalidate class="w-full md:w-4/5">
-  {{ form.hidden_tag() }}
-  <div class="grid grid-cols-1 gap-1  w-full lg:w-1/2 md:gap-4 md:grid-cols-2 mx-auto">
+    {{ form.hidden_tag() }}
+    <div class="grid grid-cols-1 gap-1  w-full lg:w-1/2 md:gap-4 md:grid-cols-2 mx-auto">
 
+      {{ form.hostname.label(class_="labelelm") }}
+      {{ form.hostname(class_="textedit") }}
 
-  {{ form.hostname.label(class_="labelelm") }}
-  {{ form.hostname(class_="textedit") }}
+      {% if form.hostname.errors %}
+      <ul class="alert alert-danger col-span-full">
+        {% for e in form.hostname.errors %}
+        <li>{{ e }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
 
-  {% if form.hostname.errors %}
-  <ul class="alert alert-danger col-span-full">
-    {% for e in form.hostname.errors %}
-    <li>{{ e }}</li>
-    {% endfor %}
-  </ul>
-  {% endif %}
+      {{ form.wifi_client.label(class_="labelelm") }}
+      {{ form.wifi_client(class_="h-4 md:h-1/2 v-center px-2 mx-4") }}
 
-  {{ form.wifi_client.label(class_="labelelm") }}
-  {{ form.wifi_client(class_="h-4 md:h-1/2 v-center px-2 mx-4") }}
+      {% if form.wifi_client.errors %}
+      <ul class="alert alert-danger col-span-full">
+        {% for e in form.wifi_client.errors %}
+        <li>{{ e }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
 
+      {{ form.wifi_ssid.label(class_="labelelm") }}
+      {{ form.wifi_ssid(class_="textedit") }}
 
-  {{ form.wifi_ssid.label(class_="labelelm") }}
-  {{ form.wifi_ssid(class_="textedit") }}
+      {% if form.wifi_ssid.errors %}
+      <ul class="alert alert-danger col-span-full">
+        {% for e in form.wifi_ssid.errors %}
+        <li>{{ e }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
 
-  {{ form.wifi_pwd.label(class_="labelelm") }}
-  {{ form.wifi_pwd(class_="textedit") }}
+      {{ form.wifi_pwd.label(class_="labelelm") }}
+      {{ form.wifi_pwd(class_="textedit") }}
 
-  {{ form.wifi_ap.label(class_="labelelm") }}
-  {{ form.wifi_ap(class_="h-4 md:h-1/2 v-center px-2 mx-4") }}
+      {% if form.wifi_pwd.errors %}
+      <ul class="alert alert-danger col-span-full">
+        {% for e in form.wifi_pwd.errors %}
+        <li>{{ e }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
 
-  {{ form.wifi_apname.label(class_="labelelm") }}
-  {{ form.wifi_apname(class_="textedit") }}
+      {{ form.wifi_ap.label(class_="labelelm") }}
+      {{ form.wifi_ap(class_="h-4 md:h-1/2 v-center px-2 mx-4") }}
 
-  {{ form.wifi_appwd.label(class_="labelelm") }}
-  {{ form.wifi_appwd(class_="textedit") }}
+      {% if form.wifi_ap.errors %}
+      <ul class="alert alert-danger col-span-full">
+        {% for e in form.wifi_ap.errors %}
+        <li>{{ e }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
 
-  </div>
-  <div class="flex flex-col md:flex-row mx-auto items-center w-80 mx-auto">
-  {{ form.submit(class_="btn btn-blue") }}
+      {{ form.wifi_apname.label(class_="labelelm") }}
+      {{ form.wifi_apname(class_="textedit") }}
 
-  <a class="btn btn-blue"
-    href="{{url_for('page_index') }}">
-    {{locale.get_string("form.cancel")}}
-    </a>
-  </div>
+      {% if form.wifi_apname.errors %}
+      <ul class="alert alert-danger col-span-full">
+        {% for e in form.wifi_apname.errors %}
+        <li>{{ e }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {{ form.wifi_appwd.label(class_="labelelm") }}
+      {{ form.wifi_appwd(class_="textedit") }}
+
+      {% if form.wifi_appwd.errors %}
+      <ul class="alert alert-danger col-span-full">
+        {% for e in form.wifi_appwd.errors %}
+        <li>{{ e }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+    </div>
+    <div class="flex flex-col md:flex-row mx-auto items-center w-80 mx-auto">
+      {{ form.submit(class_="btn btn-blue") }}
+
+      <a class="btn btn-blue"
+        href="{{url_for('page_index') }}">
+        {{locale.get_string("form.cancel")}}
+      </a>
+    </div>
 
   </form>
   </div>

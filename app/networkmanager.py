@@ -49,6 +49,8 @@ if dotenv_values(".env")['NETWORK_ENABLE'] == 'True' or dotenv_values(".env")['N
     from app.utils.system.SystemdManager import SystemdManager
     from app.utils.system.nmcliproxy import NMCliProxy, NMCliProxyError
     from app.utils.system.iwproxy import IWProxy, IWProxyError
+    from app.utils.system.WifiSetup import WifiSetup
+
     netenabled = True
 
 class NetworkManager:
@@ -61,7 +63,43 @@ class NetworkManager:
             self.nmcli = NMCliProxy ()
             self.iw = IWProxy ()
             self.systemd = SystemdManager()
+            self.wifisetup = WifiSetup()
 
+    def apply_wifi_setting (self,
+        client_wifi:bool,
+        client_ifname:str,
+        client_ssid:str,
+        client_pwd:str,
+        client_hidden: bool,
+        AP_wifi:bool,
+        AP_ssid: str,
+        AP_pwd:str,
+        AP_network:str):
+
+        if client_wifi and AP_wifi:
+            self.wifisetup.start_wifi_ap_to_client (
+                client_ifname,
+                client_ssid,
+                client_pwd,
+                client_hidden,
+                AP_ssid,
+                AP_pwd,
+                AP_network
+            )
+        elif client_wifi:
+            self.wifisetup.start_wifi_client (
+                client_ifname,
+                client_ssid,
+                client_pwd,
+                client_hidden
+            )
+        elif AP_wifi:
+            self.wifisetup.start_wifi_ap_to_client (
+                client_ifname,
+                AP_ssid,
+                AP_pwd,
+                AP_network
+            )
 
     def is_enabled (self) -> bool:
         return self.enable

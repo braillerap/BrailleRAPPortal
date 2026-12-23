@@ -1,0 +1,63 @@
+import os
+import json
+
+OPTION_FNAME = "brapportal.json"
+
+class AppConfig:
+    def __init__ (self):
+        self.options = {
+            "NETWORK_ENABLE": True,
+            "WIFI_CLIENT": False,
+            "WIFI_CLIENT_SSID": "awifinetwork",
+            "WIFI_CLIENT_PASSWORD": "password",
+            "WIFI_CLIENT_HIDDEN": False,
+            "WIFI_AP": False,
+            "WIFI_AP_SSID": "BrailleRAP-AP",
+            "WIFI_AP_PASSWORD": "12345678",
+        }
+        self.path = os.path.abspath('./')
+        self.needsave = False
+
+    def get_option (self, option:str):
+        return self.options[option]
+
+    def is_needsave (self):
+        return self.needsave
+
+    def load (self, path =""):
+        if path == "":
+            fpath = self.path + "/" + OPTION_FNAME
+        else:
+            fpath = path + "/" + OPTION_FNAME
+
+        with open(fpath, "r", encoding="utf-8") as of:
+            data = json.load(of)
+            for k, v in data.items():
+                if k in self.options:
+                    self.options[k] = v
+
+        self.needsave = False
+
+    def save (self, path =""):
+        if path == "":
+            fpath = self.path + "/" + OPTION_FNAME
+        else:
+            fpath = path + "/" + OPTION_FNAME
+
+        with open(fpath, "w", encoding="utf-8") as of:
+            json.dump(self.options, of)
+
+        self.needsave = False
+
+    def set_path (self, path:str):
+        self.path = path
+
+    def set_option (self, option:str, value) -> bool:
+        if option in self.options:
+            if self.options[option] != value:
+                self.needsave = True
+
+            self.options[option] = value
+            return True
+
+        return False
