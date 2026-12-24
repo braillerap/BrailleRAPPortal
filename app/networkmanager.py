@@ -76,6 +76,8 @@ class NetworkManager:
         AP_pwd:str,
         AP_network:str):
 
+        self.wifisetup.clear_wifi_con ()
+
         if client_wifi and AP_wifi:
             self.wifisetup.start_wifi_ap_to_client (
                 client_ifname,
@@ -94,7 +96,7 @@ class NetworkManager:
                 client_hidden
             )
         elif AP_wifi:
-            self.wifisetup.start_wifi_ap_to_client (
+            self.wifisetup.start_wifi_ap (
                 client_ifname,
                 AP_ssid,
                 AP_pwd,
