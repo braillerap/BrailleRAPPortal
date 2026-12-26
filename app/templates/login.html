@@ -10,17 +10,36 @@
   <form method="post"  class="w-4/5 lg:w-1/2 xl:w-1/3" novalidate>
     {{ form.hidden_tag() }}
     <div class="grid grid-cols-1 gap-1 md:gap-4 md:grid-cols-2">
+      {% with messages = get_flashed_messages(category_filter=["success"]) %}
+      {% if messages %}
+        <ul class="alert alert-info col-span-full">
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+      {% endwith %}
+      {% with messages = get_flashed_messages(category_filter=["error"]) %}
+      {% if messages %}
+        <ul class="alert alert-danger col-span-full">
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+      {% endwith %}
+
       {{ form.username.label(class_="labelelm")}}
       {{ form.username(autofocus=true, class_="textedit") }}
       {% if form.username.errors %}
-      <ul class="alert alert-danger col-span-full">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        <ul class="alert alert-danger col-span-full">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>
       {% endif %}
 
 
       {{ form.password.label(class_="labelelm") }}
       {{ form.password(class_="textedit") }}
       {% if form.password.errors %}
-      <ul class="alert alert-danger col-span-full">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        <ul class="alert alert-danger col-span-full">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>
       {% endif %}
 
 

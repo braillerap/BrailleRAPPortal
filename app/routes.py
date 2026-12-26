@@ -155,7 +155,6 @@ forms_set_localei18(localei18)
 
 #load app options
 appconfig = AppConfig ()
-appconfig.save ()
 appconfig.load ()
 
 ##########################################################
@@ -204,8 +203,6 @@ def get_parameter_fname (service):
 def save_parameters(service, paramdict):
         """Save parameters in local json file"""
         try:
-            print("data", paramdict)
-            print("json", json.dumps(paramdict))
             fpath = get_parameter_fname(service)
             with open(fpath, "w", encoding="utf-8") as of:
                 json.dump(paramdict, of)
@@ -265,8 +262,6 @@ def page_logout():
 def page_register():
     if current_user.is_authenticated:
         return redirect(url_for("page_index"))
-
-    #form = RegisterForm()
 
     form = RegisterForm(request.form, meta={'locales': [localei18.get_locale()]})
     if form.validate_on_submit():

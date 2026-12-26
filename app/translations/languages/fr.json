@@ -18,6 +18,7 @@
 
     "button.logout": "Déconnexion",
     "button.admin" : "Administration utilisateurs",
+    "button.network" : "Administration Réseau",
     "button.profile" : "Mon compte",
 
     "listusers.title" : "Liste des utilisateurs",

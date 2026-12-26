@@ -15,7 +15,8 @@
     "app.user.disabled" : "disabled",
 
     "button.logout": "Logout",
-    "button.admin" : "Admin",
+    "button.admin" : "Users Admin",
+    "button.network" : "Network Admin",
     "button.profile" : "Profile",
 
     "listusers.title" : "List all users",
