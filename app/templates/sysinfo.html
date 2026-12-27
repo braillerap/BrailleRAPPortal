@@ -12,16 +12,18 @@
     </div>
   </div>
   <div class="h-8 lg:h-16"></div>
-  {% if sysinfo %}
 
+
+  {% if sysinfo %}
+  <h2>Memory and CPU</h2>
   <div class="flex flex-col lg:text-2xl">
 
-  <div class="flex flex-row gap-4">
+  <div class="flex flex-col md:flex-row md:gap-4">
   <p class="text-txtbtnactive">CPU %</p>
   <p> {{sysinfo['cpupercent']}}</p>
   </div>
 
-  <div class="flex flex-row gap-4">
+  <div class="flex flex-col md:flex-row md:gap-4">
   <p class="text-txtbtnactive">CPU Load Average</p>
   <p>
     1mn = {{sysinfo['loadavg'][0]}} {{", "}}
@@ -30,21 +32,55 @@
   </p>
   </div>
 
-  <div class="flex flex-row gap-4">
+  <div class="flex flex-col md:flex-row md:gap-4 ">
   <p class="text-txtbtnactive">Virt Memory used</p>
   <p>
     {{sysinfo['virtmem']['percent']}} {{"%"}}
 
   </p>
   </div>
+  <div class="flex flex-col md:flex-row md:gap-4 ">
+  <p class="text-txtbtnactive">Available memory</p>
+  <p>
+    {{sysinfo['virtmem']['available'] / (1024 * 1024) }} {{"Mb"}}
 
+  </p>
+  </div>
 
 
   </div>
 
   {% endif %}
   <div class="h-8 lg:h-16"></div>
-  {% if plist %}
+  <h2>Network interfaces</h2>
+  {% if netif %}
+  <table class="w-full lg:w-4/5  lg:text-2xl mx-auto table-auto border-2 text-left rtl:text-right border-btnlightborder">
+    <thead class="bg-btnlightbackgnd">
+    <tr class="px-2">
+      <th>Interface</th>
+      <th>Type</th>
+      <th>Status</th>
+      <th>Interface name</th>
+    </tr>
+    </thead>
+
+    <tbody>
+      {% for nif in netif %}
+        <tr>
+          {% for field in nif %}
+            <td>
+            {{field}}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <div class="h-8 lg:h-16"></div>
+
+  {% if 0==plist %}
   <table class="w-full lg:w-4/5  mx-auto table-auto border-2 text-left rtl:text-right border-btnlightborder">
     <thead class="bg-btnlightbackgnd">
     <tr class="px-2">

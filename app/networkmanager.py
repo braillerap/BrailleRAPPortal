@@ -39,25 +39,26 @@ SPDX-License-Identifier: GPL-3.0
 from dotenv import dotenv_values
 
 
-netenabled = False
-print (dotenv_values(".env"))
-print ("dotenv_values('.env')['NETWORK_ENABLE']", dotenv_values(".env")['NETWORK_ENABLE'])
+#netenabled = False
+#print (dotenv_values(".env"))
+#print ("dotenv_values('.env')['NETWORK_ENABLE']", dotenv_values(".env")['NETWORK_ENABLE'])
 
-if dotenv_values(".env")['NETWORK_ENABLE'] == 'True' or dotenv_values(".env")['NETWORK_ENABLE'] == True :
-    print ("======> Network enabled ")
-    from app.utils.system.HostnameManager import HostnameManager
-    from app.utils.system.SystemdManager import SystemdManager
-    from app.utils.system.nmcliproxy import NMCliProxy, NMCliProxyError
-    from app.utils.system.iwproxy import IWProxy, IWProxyError
-    from app.utils.system.WifiSetup import WifiSetup
+#if dotenv_values(".env")['NETWORK_ENABLE'] == 'True' or dotenv_values(".env")['NETWORK_ENABLE'] == True :
 
-    netenabled = True
+
+#   netenabled = True
 
 class NetworkManager:
-    def __init__ (self):
-        print (dotenv_values(".env"))
+    def __init__ (self, netenabled):
         self.enable = netenabled
         if self.enable :
+            print ("======> Network enabled ")
+            from app.utils.system.HostnameManager import HostnameManager
+            from app.utils.system.SystemdManager import SystemdManager
+            from app.utils.system.nmcliproxy import NMCliProxy, NMCliProxyError
+            from app.utils.system.iwproxy import IWProxy, IWProxyError
+            from app.utils.system.WifiSetup import WifiSetup
+
             print ("======> Network configuration ")
             self.hostmanager = HostnameManager()
             self.nmcli = NMCliProxy ()
@@ -111,9 +112,19 @@ class NetworkManager:
 
     def get_hostname (self) -> str:
         if self.enable:
-            host = self.hostmanager.get_hostname ()
-            return host
+            try:
+                host = self.hostmanager.get_hostname ()
+                return host
+            except Exception as ex:
+                print (ex)
+                return "???"
         return "???"
+
+    def get_network_if (self) -> []:
+        dev = []
+        if self.enable:
+            dev = self.nmcli.dev_if_list ()
+        return dev
 
     def set_hostname (self, hostname:str) -> bool:
         if self.enable:

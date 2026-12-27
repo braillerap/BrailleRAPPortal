@@ -25,6 +25,7 @@ def SystemInfo():
         "cpustat": psutil.cpu_stats(),
         "loadavg": psutil.getloadavg(),
         "virtmem": psutil.virtual_memory(),
-        "swapmem": psutil.swap_memory()
+        "swapmem": psutil.swap_memory(),
+
     }
     return info

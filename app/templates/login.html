@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="flex flex-col bg-backgnd w-full h-full items-center">
+<div class="flex flex-col w-full h-full items-center">
   <h1 class="text-2xl mb-4">{{locale.get_string('login.title')}}</h1>
   <p >{{locale.get_string('login.description')}}</p>
 
@@ -49,8 +49,10 @@
     </div>
   </form>
 
+  {% if register %}
   <p >
     {{locale.get_string('login.notregistered')}} <a class="txtlink" href="{{ url_for('page_register') }}">{{locale.get_string('login.registeruser')}}</a>
   </p>
+  {% endif %}
 </div>
 {% endblock %}

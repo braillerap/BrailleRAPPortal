@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="flex flex-col bg-backgnd items-center w-full h-full">
+<div class="flex flex-col items-center w-full h-full">
   <h1>{{ locale.get_string('userform.selfuser') if is_self else locale.get_string('userform.updateuser') + " :" + user.username }}</h1>
   <p class="">
     {% if is_self %}

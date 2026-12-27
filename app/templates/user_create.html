@@ -1,20 +1,20 @@
-{% extends "base.html" %} 
+{% extends "base.html" %}
 
 
 {% block content %}
-<div class="flex flex-col bg-backgnd items-center w-full h-full">
+<div class="flex flex-col  items-center w-full h-full">
   <h1 class="">{{locale.get_string("create.user.title")}}</h1>
   <p>{{locale.get_string("create.user.description")}}</p>
 
   <div class="h-4 md:h-8 lg:h-16"></div>
 
-  
+
     <form method="post" novalidate>
       {{ form.hidden_tag() }}
       <div class="grid grid-cols-1 gap-1 md:gap-4 md:grid-cols-2">
-        {{ form.username.label(class_="labelelm") }} 
-        {{ form.username(autofocus=true, class_="textedit") }} 
-        
+        {{ form.username.label(class_="labelelm") }}
+        {{ form.username(autofocus=true, class_="textedit") }}
+
         {% if form.username.errors %}
         <ul class="alert alert-danger col-span-full">
           {% for e in form.username.errors %}
@@ -23,11 +23,11 @@
         </ul>
         {% endif %}
         <div class = "flex flex-col ">
-          {{ form.password.label(class_="labelelm") }} 
+          {{ form.password.label(class_="labelelm") }}
           <div class="my-0 px-4 mx-1 text-xs col-span-full">{{locale.get_string("form.min.length8")}}</div>
         </div>
         {{ form.password(class_="textedit") }}
-        
+
         {% if form.password.errors %}
         <ul class="alert alert-danger col-span-full">
           {% for e in form.password.errors %}
@@ -35,10 +35,10 @@
           {% endfor %}
         </ul>
         {% endif %}
-      
-      
-        {{ form.confirm.label(class_="labelelm") }} 
-        {{ form.confirm(class_="textedit") }} 
+
+
+        {{ form.confirm.label(class_="labelelm") }}
+        {{ form.confirm(class_="textedit") }}
         {% if form.confirm.errors %}
         <ul class="alert alert-danger col-span-full">
           {% for e in form.confirm.errors %}
@@ -46,18 +46,18 @@
           {% endfor %}
         </ul>
         {% endif %}
-      
-        {{ form.role.label(class_="labelelm") }} 
+
+        {{ form.role.label(class_="labelelm") }}
         {{ form.role(class_="select") }}
 
       </div>
-      
+
 
       <div class="flex flex-col md:flex-row mx-auto items-center w-80">
         {{ form.submit(class_="btn btn-blue") }}
         <a class="btn btn-blue" href="{{ url_for('users_list') }}">{{locale.get_string("form.cancel")}}</a>
       </div>
     </form>
-  
+
 </div>
 {% endblock %}

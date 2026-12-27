@@ -156,6 +156,8 @@ forms_set_localei18(localei18)
 #load app options
 appconfig = AppConfig ()
 appconfig.load ()
+appconfig.save ()
+
 
 ##########################################################
 # test CAIRO availability
@@ -174,8 +176,8 @@ local_ifx = SerialPrint ()
 osmbridge = OSMBridge ()
 
 # global interface to network management (debian linux only)
-netmanager = NetworkManager ()
-print (netmanager.is_enabled())
+netmanager = NetworkManager (appconfig.get_option("NETWORK_ENABLE"))
+
 #
 # Init flask app
 #
@@ -248,8 +250,12 @@ def page_login():
             flash(f"Bienvenue, {user.username} !", "success")
             next_page = request.args.get("next")
             return redirect(next_page or url_for("page_index"))
-
-    return render_template("login.html", form=form, locale=localei18)
+    allowregister = False
+    if appconfig.get_option('GUEST_ALLOW_REGISTER'):
+        allowregister = True
+    if User.query.count() == 0:
+        allowregister = True
+    return render_template("login.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, locale=localei18, register=allowregister)
 
 @app.route("/logout")
 @login_required
@@ -263,11 +269,20 @@ def page_register():
     if current_user.is_authenticated:
         return redirect(url_for("page_index"))
 
+    #redirect to login if guest registration not allowed
+    allowregister = False
+    if appconfig.get_option('GUEST_ALLOW_REGISTER'):
+        allowregister = True
+    if User.query.count() == 0:
+        allowregister = True
+    if not allowregister:
+        return redirect(url_for("page_login"))
+
     form = RegisterForm(request.form, meta={'locales': [localei18.get_locale()]})
     if form.validate_on_submit():
         if User.query.filter_by(username=form.username.data).first():
             flash(localei18.get_string("form.userexist"), localei18.get_string("form.error"))
-            return render_template("register.html", form=form, locale=localei18)
+            return render_template("register.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, locale=localei18)
 
         # first user is admin
         is_first_user = User.query.count() == 0
@@ -283,14 +298,14 @@ def page_register():
         flash("Compte créé avec succès. Vous pouvez vous connecter.", "success")
         return redirect(url_for("page_login"))
 
-    return render_template("register.html", form=form, locale=localei18)
+    return render_template("register.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, locale=localei18)
 
 @app.route("/users")
 @login_required
 @admin_required
 def users_list():
     users = User.query.order_by(User.created_at.desc()).all()
-    return render_template("users.html", users=users, locale=localei18)
+    return render_template("users.html", theme=appconfig.get_option("DEFAULT_THEME"), users=users, locale=localei18)
 
 @app.route("/users/new", methods=["GET", "POST"])
 @login_required
@@ -300,7 +315,7 @@ def user_create():
     if form.validate_on_submit():
         if User.query.filter_by(username=form.username.data.strip()).first():
             flash("User already exist.", "error")
-            return render_template("user_create.html", form=form, locale=localei18)
+            return render_template("user_create.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, locale=localei18)
 
 
         user = User(
@@ -315,7 +330,7 @@ def user_create():
         flash(f"User « {user.username} » Created.", "success")
         return redirect(url_for("users_list"))
 
-    return render_template("user_create.html", form=form, locale=localei18)
+    return render_template("user_create.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, locale=localei18)
 
 @app.route("/users/<int:user_id>/edit", methods=["GET", "POST"])
 @login_required
@@ -335,7 +350,7 @@ def user_edit(user_id):
         ).first()
         if duplicate_username:
             flash("User already exist.", "error")
-            return render_template("user_form.html", form=form, user=user, locale=localei18)
+            return render_template("user_form.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, user=user, locale=localei18)
 
 
         user.username = form.username.data.strip()
@@ -348,7 +363,7 @@ def user_edit(user_id):
         flash("User profile updated.", "success")
         return redirect(url_for("users_list"))
 
-    return render_template("user_form.html", form=form, user=user, locale=localei18)
+    return render_template("user_form.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, user=user, locale=localei18)
 
 @app.route("/users/<int:user_id>/delete", methods=["POST"])
 @login_required
@@ -379,7 +394,7 @@ def profile():
 
         if duplicate_username:
             flash("User already exist.", "error")
-            return render_template("user_form.html", form=form, user=current_user, is_self=True, locale=localei18)
+            return render_template("user_form.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, user=current_user, is_self=True, locale=localei18)
 
         current_user.username = form.username.data.strip()
 
@@ -389,7 +404,7 @@ def profile():
         flash("User profile updated.", "success")
         return redirect(url_for("page_profile"))
 
-    return render_template("user_form.html", form=form, user=current_user, is_self=True, locale=localei18)
+    return render_template("user_form.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, user=current_user, is_self=True, locale=localei18)
 
 
 ##############################################################
@@ -784,12 +799,20 @@ def desktop_redirect_to_root():
 @app.route('/index')
 @login_required
 def page_index():
-    return render_template ('index.html', locale=localei18)
+    return render_template ('index.html', theme=appconfig.get_option("DEFAULT_THEME"), locale=localei18)
 
 @app.route("/sysinfo")
 @login_required
-def page_process ():
-    return render_template ('process.html', locale=localei18, plist=ListProcess(), sysinfo=SystemInfo())
+def page_sysinfo ():
+    allif = netmanager.get_network_if ()
+    netif = []
+    #filter wifi and ethernet
+    print (allif)
+    if len(allif) > 0:
+        if len(allif[0]) > 1:
+            netif = [p for p in allif if p[1] == "wifi" or p[1] == "ethernet"]
+    #return render_template ('sysinfo.html', locale=localei18, plist=ListProcess(), sysinfo=SystemInfo(), netif=netif)
+    return render_template ('sysinfo.html', theme=appconfig.get_option("DEFAULT_THEME"), locale=localei18, sysinfo=SystemInfo(), netif=netif)
 
 @app.route("/netmanager", methods=["GET", "POST"])
 @login_required
@@ -852,13 +875,13 @@ def page_netmanager ():
     form.wifi_apname.data = appconfig.get_option('WIFI_AP_SSID')
     form.wifi_appwd.data = appconfig.get_option('WIFI_AP_PASSWORD')
 
-    return render_template ('network.html', form=form, locale=localei18, netinfo=networkinfo)
+    return render_template ('network.html', theme=appconfig.get_option("DEFAULT_THEME"), form=form, locale=localei18, netinfo=networkinfo)
 
 
 @app.errorhandler(403)
 def forbidden(_e):
-    return render_template("error.html", locale=localei18,  code=403, message="Access denied."), 403
+    return render_template("error.html", theme=appconfig.get_option("DEFAULT_THEME"), locale=localei18,  code=403, message="Access denied."), 403
 
 @app.errorhandler(404)
 def not_found(_e):
-    return render_template("error.html", locale=localei18, code=404, message="Page does not exist."), 404
+    return render_template("error.html", theme=appconfig.get_option("DEFAULT_THEME"), locale=localei18, code=404, message="Page does not exist."), 404

@@ -14,6 +14,8 @@ class AppConfig:
             "WIFI_AP": False,
             "WIFI_AP_SSID": "BrailleRAP-AP",
             "WIFI_AP_PASSWORD": "12345678",
+            "GUEST_ALLOW_REGISTER":False,
+            "DEFAULT_THEME": "Normal"
         }
         self.path = os.path.abspath('./')
         self.needsave = False
