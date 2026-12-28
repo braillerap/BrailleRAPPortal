@@ -37,7 +37,7 @@ SPDX-License-Identifier: GPL-3.0
 """
 
 from dotenv import dotenv_values
-
+import time
 
 #netenabled = False
 #print (dotenv_values(".env"))
@@ -76,6 +76,9 @@ class NetworkManager:
         AP_ssid: str,
         AP_pwd:str,
         AP_network:str):
+        """
+        Apply wifi connexion setting according to application option values
+        """
 
         print ("======> Network configuration setup")
         self.wifisetup.clear_wifi_con ()
@@ -106,12 +109,18 @@ class NetworkManager:
             )
 
     def is_enabled (self) -> bool:
+        """
+        Return True if network management is enabled
+        """
         return self.enable
 
     def set_enable (self, enable: bool):
         self.enable = enable
 
     def get_hostname (self) -> str:
+        """
+        Return hostname
+        """
         if self.enable:
             try:
                 host = self.hostmanager.get_hostname ()
@@ -122,18 +131,27 @@ class NetworkManager:
         return "???"
 
     def get_network_if (self) -> []:
+        """
+        Return network interface list (only wifi and ethernet)
+        """
         dev = []
         if self.enable:
             dev = self.nmcli.dev_if_list ()
         return dev
 
     def set_hostname (self, hostname:str) -> bool:
+        """
+        Set hostname value
+        """
         if self.enable:
             ret = self.hostmanager.set_hostname (hostname)
             return ret
         return False
 
     def restart_avahi (self) ->  bool:
+        """
+        Restart avahi service to take account of hostname change
+        """
         if self.enable:
             try:
                 self.systemd.restart ("avahi-daemon.service", "replace")
@@ -143,3 +161,26 @@ class NetworkManager:
             return True
 
         return False
+
+    def wait_sdbus (self, max_wait_sec:int) -> bool:
+        if not self.enable:
+            return True # no way to wait sdbus if system not enabled
+
+        sdbus_status = False
+
+        start = time.monotonic()
+
+        while not sdbus_status:
+            try:
+                host = self.hostmanager.get_hostname ()
+                sdbus_status = True
+            except Exception as ex:
+                print (ex)
+                sdbus_status = False
+                time.sleep (1)
+                self.netmanager.open ()
+
+            if time.monotonic () - start > max_wait_sec:
+                return sdbus_status
+
+        return sdbus_status

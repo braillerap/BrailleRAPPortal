@@ -177,6 +177,8 @@ osmbridge = OSMBridge ()
 
 # global interface to network management (debian linux only)
 netmanager = NetworkManager (appconfig.get_option("NETWORK_ENABLE"))
+if netmanager.wait_sdbus (20) == False:
+    print ("SDBus init error")
 
 ##########################################################
 # set network configuration
@@ -892,6 +894,7 @@ def page_netmanager ():
     form.wifi_appwd.data = appconfig.get_option('WIFI_AP_PASSWORD')
 
     return render_template ('network.html', theme=appconfig.get_option("DEFAULT_THEME"), form=form, locale=localei18, netinfo=networkinfo)
+
 
 
 @app.errorhandler(403)

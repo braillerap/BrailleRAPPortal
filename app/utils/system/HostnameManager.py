@@ -58,7 +58,7 @@ class HostnameManagerError(Exception):
     """
         HostnameManager exception
     """
-    
+
 class HostnameDBUSInterface(DbusInterfaceCommon, interface_name=HOSTNAME_IFACE):
     """
     SDBUS Interface definition for hostname access
@@ -99,12 +99,17 @@ class HostnameManager:
     Need root privileges to run.
     """
     def __init__ (self):
-        self.bus = sd_bus_open_system()
-        self.proxy = HostnameDBUSInterface(
-                service_name=HOSTNAME_BUS_NAME,
-                object_path=HOSTNAME_PATH,
-                bus=self.bus,
-            )
+        try:
+            self.bus = sd_bus_open_system()
+            self.proxy = HostnameDBUSInterface(
+                    service_name=HOSTNAME_BUS_NAME,
+                    object_path=HOSTNAME_PATH,
+                    bus=self.bus,
+                )
+
+        except Exception as ex:
+            print (ex)
+            print (ex)
 
     def is_hostname_valid (self, hostname: str) -> bool:
         """
@@ -169,7 +174,20 @@ class HostnameManager:
 
         return True
 
+    def open (self):
+        try:
+            self.bus = sd_bus_open_system()
+            self.proxy = HostnameDBUSInterface(
+                    service_name=HOSTNAME_BUS_NAME,
+                    object_path=HOSTNAME_PATH,
+                    bus=self.bus,
+                )
 
+        except Exception as ex:
+            print (ex)
+            return False
+
+        return True
 
 if __name__ == '__main__':
     import sys
