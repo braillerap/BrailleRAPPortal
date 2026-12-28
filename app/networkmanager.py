@@ -59,7 +59,7 @@ class NetworkManager:
             from app.utils.system.iwproxy import IWProxy, IWProxyError
             from app.utils.system.WifiSetup import WifiSetup
 
-            print ("======> Network configuration ")
+
             self.hostmanager = HostnameManager()
             self.nmcli = NMCliProxy ()
             self.iw = IWProxy ()
@@ -77,6 +77,7 @@ class NetworkManager:
         AP_pwd:str,
         AP_network:str):
 
+        print ("======> Network configuration setup")
         self.wifisetup.clear_wifi_con ()
 
         if client_wifi and AP_wifi:

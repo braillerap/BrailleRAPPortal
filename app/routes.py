@@ -178,6 +178,22 @@ osmbridge = OSMBridge ()
 # global interface to network management (debian linux only)
 netmanager = NetworkManager (appconfig.get_option("NETWORK_ENABLE"))
 
+##########################################################
+# set network configuration
+##########################################################
+if 'NETWORK_PERSISTENT_DISABLE' not in dotenv_values(".env") and appconfig.get_option("NETWORK_ENABLE"):
+    netmanager.apply_wifi_setting (
+    appconfig.get_option ('WIFI_CLIENT'),
+        "wlan0",
+        appconfig.get_option ('WIFI_CLIENT_SSID'),
+        appconfig.get_option ('WIFI_CLIENT_PASSWORD'),
+        appconfig.get_option ('WIFI_CLIENT_HIDDEN'),
+        appconfig.get_option ('WIFI_AP'),
+        appconfig.get_option ('WIFI_AP_SSID'),
+        appconfig.get_option ('WIFI_AP_PASSWORD'),
+        "10.42.0.1/24"
+        )
+
 #
 # Init flask app
 #

@@ -118,7 +118,7 @@ class NMCliProxy:
                 "802-11-wireless-security.psk", pwd,
                 "ipv4.method", "shared",            # DHCP + NAT ?
                 "ipv4.addresses", "10.42.0.1/24",   # todo: set in parameters
-                "ipv6.method", "disabled",
+                "ipv6.method", "disabled"
             )
 
         except Exception as ex:
