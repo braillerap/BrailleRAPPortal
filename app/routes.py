@@ -155,8 +155,15 @@ forms_set_localei18(localei18)
 
 #load app options
 appconfig = AppConfig ()
-appconfig.load ()
-appconfig.save ()
+try:
+    appconfig.load ()
+except Exception as ex:
+    print (ex)
+
+try:
+    appconfig.save ()
+except Exception as ex:
+    print (ex)
 
 
 ##########################################################
