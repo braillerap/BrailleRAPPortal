@@ -11,6 +11,24 @@
     {% endif %}
   </p>
   <div class="h-4 md:h-8 lg:h-16"></div>
+  {% with messages = get_flashed_messages(category_filter=["success"]) %}
+  {% if messages %}
+    <ul class="alert alert-info col-span-full">
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+  {% endwith %}
+  {% with messages = get_flashed_messages(category_filter=["error"]) %}
+  {% if messages %}
+    <ul class="alert alert-danger col-span-full">
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+  {% endwith %}
   <form method="post" novalidate>
       {{ form.hidden_tag() }}
       <div class="grid grid-cols-1 gap-1 md:gap-4 md:grid-cols-2">
@@ -48,6 +66,11 @@
         </ul>
         {% endif %}
         </div>
+
+        {{ form.theme.label(class_="labelelm") }}
+        {{ form.theme(class_="select") }}
+
+
         <div class="flex flex-col md:flex-row mx-auto items-center w-80">
         {{ form.submit(class_="btn btn-blue") }}
 

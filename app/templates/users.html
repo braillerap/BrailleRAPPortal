@@ -14,6 +14,25 @@
 <div class="h-8 lg:h-16"></div>
 
 <div class="flex max-w-4/5 mx-auto item-centers">
+  {% with messages = get_flashed_messages(category_filter=["success"]) %}
+  {% if messages %}
+    <ul class="alert alert-info col-span-full">
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+  {% endwith %}
+  {% with messages = get_flashed_messages(category_filter=["error"]) %}
+  {% if messages %}
+    <ul class="alert alert-danger col-span-full">
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+  {% endwith %}
+
   {% if users %}
   <table class="w-full  mx-auto table-auto border-2 text-left rtl:text-right border-btnlightborder">
     <thead class="bg-btnlightbackgnd">

@@ -315,6 +315,7 @@ def page_register():
             username=form.username.data.strip(),
 
             role=ADMIN_ROLE if is_first_user else USER_ROLE,
+            theme = form.theme.data
         )
         user.set_password(form.password.data)
         db.session.add(user)
@@ -347,6 +348,7 @@ def user_create():
             username=form.username.data.strip(),
 
             role=form.role.data,
+            theme = form.theme.data
         )
         user.set_password(form.password.data)
         db.session.add(user)
@@ -381,6 +383,8 @@ def user_edit(user_id):
         user.username = form.username.data.strip()
         user.role = form.role.data
         user.is_active_account = form.is_active_account.data
+        user.theme = form.theme.data
+
         if form.new_password.data:
             user.set_password(form.new_password.data)
 
@@ -409,7 +413,7 @@ def user_delete(user_id):
 
 @app.route("/profile", methods=["GET", "POST"])
 @login_required
-def profile():
+def page_profile():
     form = UserEditForm(request.form, obj=current_user, meta={'locales': [localei18.get_locale()]} )
     form.role.render_kw = {"disabled": True}  # user can't change their role
     if form.validate_on_submit():
@@ -419,17 +423,17 @@ def profile():
 
         if duplicate_username:
             flash("User already exist.", "error")
-            return render_template("user_form.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, user=current_user, is_self=True, locale=localei18)
+            return render_template("user_form.html", theme=current_user.theme, form=form, user=current_user, is_self=True, locale=localei18)
 
         current_user.username = form.username.data.strip()
-
+        current_user.theme = form.theme.data
         if form.new_password.data:
             current_user.set_password(form.new_password.data)
         db.session.commit()
         flash("User profile updated.", "success")
         return redirect(url_for("page_profile"))
 
-    return render_template("user_form.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, user=current_user, is_self=True, locale=localei18)
+    return render_template("user_form.html", theme=current_user.theme, form=form, user=current_user, is_self=True, locale=localei18)
 
 
 ##############################################################
@@ -824,7 +828,7 @@ def desktop_redirect_to_root():
 @app.route('/index')
 @login_required
 def page_index():
-    return render_template ('index.html', theme=appconfig.get_option("DEFAULT_THEME"), locale=localei18)
+    return render_template ('index.html', theme=current_user.theme, locale=localei18)
 
 @app.route("/sysinfo")
 @login_required

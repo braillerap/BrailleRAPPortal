@@ -60,6 +60,8 @@ class RegisterForm(FlaskForm):
         _tr("form.user.confirmpassword"),
         validators=[DataRequired(), EqualTo("password", message=_tr("form.user.passwordnotmatch"))],
     )
+    theme = SelectField("Theme", choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
+
     submit = SubmitField(_tr("form.createuser"))
 
 
@@ -75,6 +77,8 @@ class UserCreateForm(FlaskForm):
         validators=[DataRequired(), EqualTo("password", message=_tr("form.user.passwordnotmatch"))],
     )
     role = SelectField("Role", choices=[("user", _tr("app.role.user")), ("admin", _tr("app.role.admin"))])
+    theme = SelectField("Theme", choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
+
     submit = SubmitField(_tr ("create.user.register"))
 
 
@@ -100,4 +104,6 @@ class UserEditForm(FlaskForm):
         _tr("useredit.pwd.message"),
         validators=[Optional(), Length(min=8)],
     )
+    theme = SelectField("theme", choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
+
     submit = SubmitField(_tr("app.btn.save"))

@@ -8,6 +8,24 @@
   <div class="h-8 lg:h-16"></div>
   <div class="w-4/5 md:w-2/3 flex flex-col items-center gap-4">
 
+    {% with messages = get_flashed_messages(category_filter=["success"]) %}
+    {% if messages %}
+      <ul class="alert alert-info col-span-full">
+      {% for message in messages %}
+        <li>{{ message }}</li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+    {% endwith %}
+    {% with messages = get_flashed_messages(category_filter=["error"]) %}
+    {% if messages %}
+      <ul class="alert alert-danger col-span-full">
+      {% for message in messages %}
+        <li>{{ message }}</li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+    {% endwith %}
 
     <a href="/accessbrap/index.html" class="btn btn-blue w-full lg:w-2/3 mx-auto text-center">
       AccessBrailleRAP
