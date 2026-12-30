@@ -43,21 +43,22 @@
         {% endif %}
 
 
-      {% if not is_self %}
+        {% if not is_self %}
 
-        {{ form.role.label(class_="labelelm") }}
-        {{ form.role(class="select") }}
-
-
-        {{ form.is_active_account.label(class_="labelelm") }}
-        {{ form.is_active_account(class_="h-1/2 v-center px-2 mx-4") }}
+          {{ form.role.label(class_="labelelm") }}
+          {{ form.role(class="select") }}
 
 
-      {% endif %}
+          {{ form.is_active_account.label(class_="labelelm") }}
+          {{ form.is_active_account(class_="h-1/2 v-center px-2 mx-4") }}
+
+
+        {% endif %}
 
 
         {{ form.new_password.label (class_="labelelm w-2/3") }}
         {{ form.new_password(class_="textedit") }}
+
         {% if form.new_password.errors %}
         <ul class="alert alert-danger col-span-full">
           {% for e in form.new_password.errors %}
@@ -65,10 +66,13 @@
           {% endfor %}
         </ul>
         {% endif %}
-        </div>
+
 
         {{ form.theme.label(class_="labelelm") }}
         {{ form.theme(class_="select") }}
+
+        </div>
+
 
 
         <div class="flex flex-col md:flex-row mx-auto items-center w-80">

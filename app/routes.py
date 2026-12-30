@@ -431,7 +431,7 @@ def page_profile():
             current_user.set_password(form.new_password.data)
         db.session.commit()
         flash("User profile updated.", "success")
-        return redirect(url_for("page_profile"))
+        return redirect(url_for("page_index"))
 
     return render_template("user_form.html", theme=current_user.theme, form=form, user=current_user, is_self=True, locale=localei18)
 
@@ -841,7 +841,7 @@ def page_sysinfo ():
         if len(allif[0]) > 1:
             netif = [p for p in allif if p[1] == "wifi" or p[1] == "ethernet"]
     #return render_template ('sysinfo.html', locale=localei18, plist=ListProcess(), sysinfo=SystemInfo(), netif=netif)
-    return render_template ('sysinfo.html', theme=appconfig.get_option("DEFAULT_THEME"), locale=localei18, sysinfo=SystemInfo(), netif=netif)
+    return render_template ('sysinfo.html', theme=current_user.theme, locale=localei18, sysinfo=SystemInfo(), netif=netif)
 
 @app.route("/netmanager", methods=["GET", "POST"])
 @login_required
@@ -904,7 +904,7 @@ def page_netmanager ():
     form.wifi_apname.data = appconfig.get_option('WIFI_AP_SSID')
     form.wifi_appwd.data = appconfig.get_option('WIFI_AP_PASSWORD')
 
-    return render_template ('network.html', theme=appconfig.get_option("DEFAULT_THEME"), form=form, locale=localei18, netinfo=networkinfo)
+    return render_template ('network.html', theme=current_user.theme, form=form, locale=localei18, netinfo=networkinfo)
 
 
 

@@ -10,6 +10,9 @@
     "app.btn.delete" : "Delete",
     "app.btn.edit" : "Edit",
     "app.btn.save" : "Save",
+    "app.theme.normal": "Normal",
+    "app.theme.light": "Black on white",
+    "app.theme.dark": "White on black",
 
     "app.user.enabled" : "enabled",
     "app.user.disabled" : "disabled",
@@ -49,6 +52,7 @@
     "form.userexist" :  "This user name already exist.",
     "form.min.length8" : "Min 8 characters",
     "form.cancel" : "Cancel",
+    "form.user.theme": "Theme",
 
     "form.hostname" : "Hostname",
     "form.wificlient.enable" : "Enable Wifi client",

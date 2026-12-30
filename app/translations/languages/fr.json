@@ -15,6 +15,9 @@
     "app.user.enabled" : "actif",
     "app.user.disabled" : "désactivé",
 
+    "app.theme.normal": "Normal",
+    "app.theme.light": "Noir sur blanc",
+    "app.theme.dark": "Blanc sur noir",
 
     "button.logout": "Déconnexion",
     "button.admin" : "Administration utilisateurs",
@@ -46,7 +49,8 @@
      "form.user.confirmpassword" : "Confirmer le mot de passe",
      "form.user.passwordnotmatch" : "Les mots de passe ne correspondent pas.",
      "form.user.role" : "Role",
-
+     "form.user.theme": "Theme",
+     
      "form.user.login": "Connexion",
      "form.error" : "Erreur",
      "form.userexist" :  "Ce nom d'utilisateur est déjà pris.",

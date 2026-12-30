@@ -19,12 +19,12 @@
   <div class="flex flex-col lg:text-2xl">
 
   <div class="flex flex-col md:flex-row md:gap-4">
-  <p class="text-txtbtnactive">CPU %</p>
+  <p class="text-txtenlight">CPU %</p>
   <p> {{sysinfo['cpupercent']}}</p>
   </div>
 
   <div class="flex flex-col md:flex-row md:gap-4">
-  <p class="text-txtbtnactive">CPU Load Average</p>
+  <p class="text-txtenlight">CPU Load Average</p>
   <p>
     1mn = {{sysinfo['loadavg'][0]}} {{", "}}
     5mn =  {{sysinfo['loadavg'][1]}} {{", "}}
@@ -33,14 +33,14 @@
   </div>
 
   <div class="flex flex-col md:flex-row md:gap-4 ">
-  <p class="text-txtbtnactive">Virt Memory used</p>
+  <p class="text-txtenlight">Virt Memory used</p>
   <p>
     {{sysinfo['virtmem']['percent']}} {{"%"}}
 
   </p>
   </div>
   <div class="flex flex-col md:flex-row md:gap-4 ">
-  <p class="text-txtbtnactive">Available memory</p>
+  <p class="text-txtenlight">Available memory</p>
   <p>
     {{sysinfo['virtmem']['available'] / (1024 * 1024) }} {{"Mb"}}
 

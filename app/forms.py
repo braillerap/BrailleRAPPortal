@@ -43,12 +43,6 @@ from wtforms.validators import DataRequired, EqualTo, Length, Optional
 
 from app.translations.formtools import _ft, _tr
 
-
-
-
-
-
-
 class RegisterForm(FlaskForm):
     """
     User registration flask form
@@ -60,7 +54,7 @@ class RegisterForm(FlaskForm):
         _tr("form.user.confirmpassword"),
         validators=[DataRequired(), EqualTo("password", message=_tr("form.user.passwordnotmatch"))],
     )
-    theme = SelectField("Theme", choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
+    theme = SelectField(_tr("form.user.theme"), choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
 
     submit = SubmitField(_tr("form.createuser"))
 
@@ -76,8 +70,8 @@ class UserCreateForm(FlaskForm):
        _tr("form.user.confirmpassword"),
         validators=[DataRequired(), EqualTo("password", message=_tr("form.user.passwordnotmatch"))],
     )
-    role = SelectField("Role", choices=[("user", _tr("app.role.user")), ("admin", _tr("app.role.admin"))])
-    theme = SelectField("Theme", choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
+    role = SelectField(_tr("form.user.role"), choices=[("user", _tr("app.role.user")), ("admin", _tr("app.role.admin"))])
+    theme = SelectField(_tr("form.user.theme"), choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
 
     submit = SubmitField(_tr ("create.user.register"))
 
@@ -104,6 +98,6 @@ class UserEditForm(FlaskForm):
         _tr("useredit.pwd.message"),
         validators=[Optional(), Length(min=8)],
     )
-    theme = SelectField("theme", choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
+    theme = SelectField(_tr("form.user.theme"), choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
 
     submit = SubmitField(_tr("app.btn.save"))
