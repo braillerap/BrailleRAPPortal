@@ -53,6 +53,7 @@
     "form.min.length8" : "Min 8 characters",
     "form.cancel" : "Cancel",
     "form.user.theme": "Theme",
+    "form.user.lang": "Language",
 
     "form.hostname" : "Hostname",
     "form.wificlient.enable" : "Enable Wifi client",

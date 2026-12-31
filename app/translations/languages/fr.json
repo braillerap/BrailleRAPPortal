@@ -50,7 +50,8 @@
      "form.user.passwordnotmatch" : "Les mots de passe ne correspondent pas.",
      "form.user.role" : "Role",
      "form.user.theme": "Theme",
-     
+     "form.user.lang": "Langue",
+
      "form.user.login": "Connexion",
      "form.error" : "Erreur",
      "form.userexist" :  "Ce nom d'utilisateur est déjà pris.",

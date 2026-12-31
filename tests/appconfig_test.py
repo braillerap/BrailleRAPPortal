@@ -1,6 +1,6 @@
 import pytest
 import os
-from app.utils.config.appconfig import AppConfig
+from app.utils.options.appconfig import AppConfig
 
 def test_save_config ():
     cfg = AppConfig ()

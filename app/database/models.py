@@ -19,6 +19,7 @@ class User(db.Model, UserMixin):
     is_active_account = db.Column(db.Boolean, nullable=False, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     theme = db.Column(db.String(40), nullable=False, default="normal")
+    lang = db.Column(db.String(8), nullable=False, default="en")
     
     def set_password(self, raw_password: str) -> None:
         self.password_hash = generate_password_hash(raw_password)

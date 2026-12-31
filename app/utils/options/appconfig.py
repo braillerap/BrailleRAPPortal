@@ -18,19 +18,27 @@ class AppConfig:
             "DEFAULT_THEME": "Normal"
         }
         self.path = os.path.abspath('./')
+        self.fname = OPTION_FNAME
         self.needsave = False
+
+    def get_fname (self) -> str:
+        return self.fname
+
 
     def get_option (self, option:str):
         return self.options[option]
 
+    def get_path (self) -> str:
+        return self.path
+        
     def is_needsave (self):
         return self.needsave
 
     def load (self, path =""):
         if path == "":
-            fpath = self.path + "/" + OPTION_FNAME
+            fpath = self.path + "/" + self.fname
         else:
-            fpath = path + "/" + OPTION_FNAME
+            fpath = path + "/" + self.fname
 
         with open(fpath, "r", encoding="utf-8") as of:
             data = json.load(of)
@@ -50,6 +58,9 @@ class AppConfig:
             json.dump(self.options, of)
 
         self.needsave = False
+
+    def set_fname (self, fname:str):
+        self.fname = fname
 
     def set_path (self, path:str):
         self.path = path

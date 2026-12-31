@@ -1,5 +1,5 @@
 """
-  
+
 \file            locales.py
 \brief           The file contain useful classes to internationalize the application
 
@@ -32,8 +32,8 @@ This file is part of BrailleRAPPortal software.
 
 SPDX-FileCopyrightText: 2026 Stephane GODIN <stephane@braillerap.org>
 
-SPDX-License-Identifier: GPL-3.0 
-  
+SPDX-License-Identifier: GPL-3.0
+
 """
 
 import glob
@@ -50,12 +50,18 @@ class localei18n:
         """
             Constructor
         """
-        self.languages = {}
+        self.languages = []
         BASE_DIR = os.path.abspath(os.path.dirname(__file__))
         PATTERN = os.path.join(BASE_DIR, "languages/*.json")
-        
-        self.language_list= glob.glob (PATTERN )
 
+        self.language_list = glob.glob (PATTERN )
+
+        for file in self.language_list:
+            print (file)
+            print(os.path.basename(file))
+            fname = os.path.basename(file).split('.')
+            lang = fname[0]
+            self.languages.append (lang)
 
         # display locale definition file path
         print ()
@@ -70,18 +76,32 @@ class localei18n:
         i18n.set('skip_locale_root_data', True)
         i18n.load_path.append(os.path.join(BASE_DIR, './languages'))
 
+    def get_wtf_schema (self) -> []:
+        """
+        The method build an array of languages suitable for wtf forms select control
+        """
+        # [("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))]
+        wtf_schema = []
+        schema = self.get_locale_schema()
+
+        for lang in schema:
+            wtf_schema.append ( (lang["lang"], lang["desc"]) )
+
+        return wtf_schema
 
     def get_locale_schema (self) -> dict:
         """
             The method get_locale_schema return a dict containing all loaded locales.
         """
-        locschema = {}
+        locschema = []
+        print (self.languages)
+        print (self.language_list)
+
         if 'en' in self.languages:
-            english = self.languages['en']
-            locschema['en'] = {"lang":"en", dir:"ltr", "desc":"en - English",             "reverse":False, "data":self.languages['en'] }
+            locschema.append( {"lang":"en", dir:"ltr", "desc":"en - English", "reverse":False})
+
         if 'fr' in self.languages:
-            french = self.languages['fr']
-            locschema['fr'] = {"lang":"fr", dir:'ltr', "desc":'fr - Français',            "reverse":False, "data":self.languages['fr'] }
+             locschema.append({"lang":"fr", dir:'ltr', "desc":'fr - Français', "reverse":False})
 
         return locschema
 
@@ -90,13 +110,13 @@ class localei18n:
             The method set_locale define the current locale for use in translation method get_string().
         """
         i18n.set('locale', locale)
-    
+
     def get_locale (self) -> str :
         """
             The method get_locale return the current locale used in translation method get_string().
         """
         return i18n.get ('locale')
-    
+
     def get_string (self, key) -> str :
         """
             The method get_string return string associated with the current locale and the key parameter.
@@ -105,4 +125,3 @@ class localei18n:
             - key A key string associated with a string in translation files
         """
         return i18n.t(key)
-

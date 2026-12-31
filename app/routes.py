@@ -53,7 +53,7 @@ from flask_login import (
     login_user,
     logout_user,
 )
-from app.forms import LoginForm, RegisterForm, UserCreateForm, UserEditForm
+from app.forms import LoginForm, RegisterForm, UserCreateForm, UserEditForm, forms_set_locale_choices
 from app.form_network import NetworkForm
 from app.translations.formtools import forms_set_localei18
 from app.utils.ListProcess import ListProcess, SystemInfo
@@ -152,6 +152,7 @@ localei18 = localei18n ()
 localei18.set_locale ('en') # TODO: temporary set local waiting for app config
 
 forms_set_localei18(localei18)
+forms_set_locale_choices(localei18.get_wtf_schema())
 
 #load app options
 appconfig = AppConfig ()
@@ -275,6 +276,7 @@ def page_login():
             flash(f"Bienvenue, {user.username} !", "success")
             next_page = request.args.get("next")
             return redirect(next_page or url_for("page_index"))
+
     allowregister = False
     if appconfig.get_option('GUEST_ALLOW_REGISTER'):
         allowregister = True
@@ -293,6 +295,9 @@ def page_logout():
 def page_register():
     if current_user.is_authenticated:
         return redirect(url_for("page_index"))
+
+    if current_user:
+        localei18.set_locale(current_user.lang)
 
     #redirect to login if guest registration not allowed
     allowregister = False
@@ -315,7 +320,8 @@ def page_register():
             username=form.username.data.strip(),
 
             role=ADMIN_ROLE if is_first_user else USER_ROLE,
-            theme = form.theme.data
+            theme = form.theme.data,
+            lang = form.lang.data
         )
         user.set_password(form.password.data)
         db.session.add(user)
@@ -330,25 +336,31 @@ def page_register():
 @login_required
 @admin_required
 def users_list():
+    if current_user:
+        localei18.set_locale(current_user.lang)
     users = User.query.order_by(User.created_at.desc()).all()
-    return render_template("users.html", theme=appconfig.get_option("DEFAULT_THEME"), users=users, locale=localei18)
+    return render_template("users.html", theme=current_user.theme, users=users, locale=localei18)
 
 @app.route("/users/new", methods=["GET", "POST"])
 @login_required
 @admin_required
 def user_create():
+    if current_user:
+        localei18.set_locale(current_user.lang)
+
     form = UserCreateForm(request.form, meta={'locales': [localei18.get_locale()]} )
     if form.validate_on_submit():
         if User.query.filter_by(username=form.username.data.strip()).first():
             flash("User already exist.", "error")
-            return render_template("user_create.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, locale=localei18)
+            return render_template("user_create.html", theme=current_user.theme, form=form, locale=localei18)
 
 
         user = User(
             username=form.username.data.strip(),
 
             role=form.role.data,
-            theme = form.theme.data
+            theme = form.theme.data,
+            lang = form.lang.data
         )
         user.set_password(form.password.data)
         db.session.add(user)
@@ -357,7 +369,7 @@ def user_create():
         flash(f"User « {user.username} » Created.", "success")
         return redirect(url_for("users_list"))
 
-    return render_template("user_create.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, locale=localei18)
+    return render_template("user_create.html", theme=current_user.theme, form=form, locale=localei18)
 
 @app.route("/users/<int:user_id>/edit", methods=["GET", "POST"])
 @login_required
@@ -369,7 +381,10 @@ def user_edit(user_id):
     if user is None:
         abort(404)
 
-    form = UserEditForm(obj=user, meta={'locales': [localei18.get_locale()]})
+    if current_user:
+        localei18.set_locale(current_user.lang)
+
+    form = UserEditForm(request.form, obj=user, meta={'locales': [localei18.get_locale()]})
 
     if form.validate_on_submit():
         duplicate_username = User.query.filter(
@@ -377,14 +392,15 @@ def user_edit(user_id):
         ).first()
         if duplicate_username:
             flash("User already exist.", "error")
-            return render_template("user_form.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, user=user, locale=localei18)
+            return render_template("user_form.html", theme=current_user.theme, form=form, user=user, locale=localei18)
 
 
         user.username = form.username.data.strip()
         user.role = form.role.data
         user.is_active_account = form.is_active_account.data
         user.theme = form.theme.data
-
+        user.lang = form.lang.data
+        print ("lang", user.lang)
         if form.new_password.data:
             user.set_password(form.new_password.data)
 
@@ -392,7 +408,7 @@ def user_edit(user_id):
         flash("User profile updated.", "success")
         return redirect(url_for("users_list"))
 
-    return render_template("user_form.html", theme=appconfig.get_option("DEFAULT_THEME"), form=form, user=user, locale=localei18)
+    return render_template("user_form.html", theme=current_user.theme, form=form, user=user, locale=localei18)
 
 @app.route("/users/<int:user_id>/delete", methods=["POST"])
 @login_required
@@ -414,8 +430,12 @@ def user_delete(user_id):
 @app.route("/profile", methods=["GET", "POST"])
 @login_required
 def page_profile():
+    if current_user:
+        localei18.set_locale(current_user.lang)
+
     form = UserEditForm(request.form, obj=current_user, meta={'locales': [localei18.get_locale()]} )
     form.role.render_kw = {"disabled": True}  # user can't change their role
+
     if form.validate_on_submit():
         duplicate_username = User.query.filter(
             User.username == form.username.data, User.id != current_user.id
@@ -427,6 +447,8 @@ def page_profile():
 
         current_user.username = form.username.data.strip()
         current_user.theme = form.theme.data
+        current_user.lang = form.lang.data
+
         if form.new_password.data:
             current_user.set_password(form.new_password.data)
         db.session.commit()
@@ -828,11 +850,16 @@ def desktop_redirect_to_root():
 @app.route('/index')
 @login_required
 def page_index():
+    if current_user:
+        localei18.set_locale(current_user.lang)
     return render_template ('index.html', theme=current_user.theme, locale=localei18)
 
 @app.route("/sysinfo")
 @login_required
 def page_sysinfo ():
+    if current_user:
+        localei18.set_locale(current_user.lang)
+
     allif = netmanager.get_network_if ()
     netif = []
     #filter wifi and ethernet
@@ -847,7 +874,10 @@ def page_sysinfo ():
 @login_required
 @admin_required
 def page_netmanager ():
-    print (netmanager, type(netmanager))
+
+    if current_user:
+        localei18.set_locale(current_user.lang)
+
     networkinfo = {
         "enable": netmanager.is_enabled()
         }

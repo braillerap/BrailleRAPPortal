@@ -54,13 +54,17 @@
         {% endfor %}
       </ul>
       {% endif %}
-    </div>
+
 
 
     {{ form.theme.label(class_="labelelm") }}
     {{ form.theme(class_="select") }}
 
-    <div>{{ form.submit(class_="btn btn-blue w-full") }}</div>
+    {{ form.lang.label(class_="labelelm") }}
+    {{ form.lang(class_="select") }}
+    </div>
+    <div>{{ form.submit(class_="btn btn-blue w-full") }}
+    </div>
   </form>
 
   <p>

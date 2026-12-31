@@ -43,6 +43,15 @@ from wtforms.validators import DataRequired, EqualTo, Length, Optional
 
 from app.translations.formtools import _ft, _tr
 
+# [("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))]
+localechoices = []
+
+def forms_set_locale_choices (choices):
+    global localechoices
+    print ("forms_set_locale_choices", choices)
+    localechoices = choices
+    print ("forms_set_locale_choices global", localechoices)
+
 class RegisterForm(FlaskForm):
     """
     User registration flask form
@@ -55,9 +64,13 @@ class RegisterForm(FlaskForm):
         validators=[DataRequired(), EqualTo("password", message=_tr("form.user.passwordnotmatch"))],
     )
     theme = SelectField(_tr("form.user.theme"), choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
-
+    print ("in registerform", localechoices)
+    lang = SelectField(_tr("form.user.lang"), choices= [])
     submit = SubmitField(_tr("form.createuser"))
 
+    def __init__(self, form, meta):
+        super().__init__(form, meta=meta)
+        self.lang.choices = localechoices
 
 
 class UserCreateForm(FlaskForm):
@@ -72,9 +85,12 @@ class UserCreateForm(FlaskForm):
     )
     role = SelectField(_tr("form.user.role"), choices=[("user", _tr("app.role.user")), ("admin", _tr("app.role.admin"))])
     theme = SelectField(_tr("form.user.theme"), choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
-
+    lang = SelectField(_tr("form.user.lang"), choices=[])
     submit = SubmitField(_tr ("create.user.register"))
 
+    def __init__(self, form, meta):
+        super().__init__(form, meta=meta)
+        self.lang.choices = localechoices
 
 class LoginForm(FlaskForm):
     """
@@ -99,5 +115,9 @@ class UserEditForm(FlaskForm):
         validators=[Optional(), Length(min=8)],
     )
     theme = SelectField(_tr("form.user.theme"), choices=[("normal", _tr("app.theme.normal")), ("thlight", _tr("app.theme.light")), ("thdark", _tr("app.theme.dark"))])
-
+    lang = SelectField(_tr("form.user.lang"), choices=[])
     submit = SubmitField(_tr("app.btn.save"))
+
+    def __init__(self, form, obj, meta):
+        super().__init__(form, obj=obj, meta=meta)
+        self.lang.choices = localechoices
